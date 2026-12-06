@@ -276,6 +276,41 @@ def reconcile_closing_prices(prices,quotes,symbols):
     return prices,repairs
 
 
+def reconcile_unreviewed_adjustments(prices,quotes,symbols,cash_proofs):
+    """Clear a sealed normalization jump only when an independent source disproves it."""
+    if quotes.get('intraday'):return
+    from prepare_live_ranking import splice_raw_ok
+    for symbol in symbols:
+        source=prices.get(symbol) or {};raw=source.get('raw') or {};adjusted=source.get('adjusted') or {}
+        days=sorted(raw)
+        if len(days)<2 or not days or not set(days)<=set(adjusted):continue
+        def factor(data,before,after):
+            return (data['adjusted'][after]/data['raw'][after])/(data['adjusted'][before]/data['raw'][before])
+        suspects=[(before,after) for before,after in zip(days,days[1:])
+                  if after not in (cash_proofs or {}).get(symbol,{})
+                  and abs(factor(source,before,after)-1)>.0001]
+        if not suspects:continue
+        try:alt=fetch_daily_yahoo(symbol,days[0],days[-1])
+        except Exception as exc:
+            print('[adjustment-cross-check]',symbol,'independent source unavailable',type(exc).__name__)
+            continue
+        if not set(days)<=set(alt['raw']) or not set(days)<=set(alt['adjusted']):continue
+        if any(not splice_raw_ok(raw[day],alt['raw'][day]) for day in days):continue
+        payload=(((alt.get('evidence') or {}).get('yahoo') or {}).get('payload') or {})
+        result=(payload.get('chart') or {}).get('result') or [{}]
+        events=(result[0] if result else {}).get('events') or {}
+        if events.get('dividends') or events.get('splits'):continue
+        if any(abs(factor(alt,before,after)-1)>.0001 for before,after in suspects):continue
+        anchor=days[0];scale=positive(adjusted[anchor])/positive(alt['adjusted'][anchor])
+        source['adjusted']={day:positive(alt['adjusted'][day])*scale for day in days}
+        source.setdefault('evidence',{})['adjustment_cross_check']={
+            'source':'yahoo','repaired_dates':[after for _,after in suspects],
+            'reason':'independent source has matching raw prices and no corporate action or adjustment jump',
+            'source_sha256':sha(alt)}
+        print('[adjustment-cross-check]',symbol,'cleared normalization jump',
+              ','.join(after for _,after in suspects))
+
+
 def market_advice(quotes,calendar):
     """Existing rule: nine prior month ends plus the current month's latest SPY."""
     month=dt.date.fromisoformat(quotes['session']).replace(day=1);dates=[]
@@ -496,6 +531,7 @@ def run_equity():
     # 单源当日收盘价污染会拖垮整个口径的净值/预览推进；先做独立源交叉复核。
     prices,cross_checks=reconcile_closing_prices(prices,quotes,symbols)
     for note in cross_checks:print('[closing-cross-check]',note)
+    reconcile_unreviewed_adjustments(prices,quotes,symbols,cash_proofs)
     # The benchmark publishes exact ordinary distribution amounts in its free workbook.
     spy=prices.get('SPY')
     if spy:

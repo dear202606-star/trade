@@ -6,7 +6,7 @@ from unittest.mock import MagicMock,patch
 
 from live_strategy import (calculate_equity,parse_daily,validate_anchor,store,online_prices,sha,
                            fetch_daily,parse_daily_yahoo,fetch_daily_yahoo,yahoo_code,
-                           fetch_daily_resilient)
+                           fetch_daily_resilient,reconcile_unreviewed_adjustments)
 import requests
 from market_calendar import Calendar,fingerprint
 from research.install_exchange_calendar import CALENDAR
@@ -166,6 +166,33 @@ class IndependentEquityTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError,'Unexpected daily source schema'):
                 fetch_daily_resilient('SPY',106,'2026-12-04','2026-12-04')
         yahoo.assert_not_called()
+
+
+class AdjustmentCrossCheckTests(unittest.TestCase):
+    def setUp(self):
+        self.raw={'2026-11-02':120.,'2026-11-03':132.,'2026-11-04':144.}
+        self.source={'raw':dict(self.raw),
+                     'adjusted':{'2026-11-02':120.,'2026-11-03':131.773,'2026-11-04':143.752}}
+        self.alt={'raw':dict(self.raw),'adjusted':dict(self.raw),
+                  'evidence':{'yahoo':{'payload':{'chart':{'result':[{'events':{}}]}}}}}
+
+    def test_independent_source_clears_a_normalization_jump_without_corporate_action(self):
+        with patch('live_strategy.fetch_daily_yahoo',return_value=self.alt):
+            reconcile_unreviewed_adjustments({'X':self.source},{'intraday':False},['X'],{})
+        self.assertEqual(self.source['adjusted'],self.raw)
+        self.assertEqual(self.source['evidence']['adjustment_cross_check']['repaired_dates'],
+                         ['2026-11-03'])
+
+    def test_corporate_event_or_raw_mismatch_keeps_fail_closed_behavior(self):
+        for kind in ('event','raw'):
+            source=copy.deepcopy(self.source);alt=copy.deepcopy(self.alt)
+            if kind=='event':
+                alt['evidence']['yahoo']['payload']['chart']['result'][0]['events']={
+                    'dividends':{'2026-11-03':{'amount':1.}}}
+            else:alt['raw']['2026-11-03']=140.
+            with self.subTest(kind=kind),patch('live_strategy.fetch_daily_yahoo',return_value=alt):
+                reconcile_unreviewed_adjustments({'X':source},{'intraday':False},['X'],{})
+            self.assertNotIn('adjustment_cross_check',source.get('evidence',{}))
 
 
 class ResultPublicationTests(unittest.TestCase):
