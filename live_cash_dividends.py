@@ -57,7 +57,7 @@ def load_proofs(connection):
 
 def check_adjustment(symbol,day,previous_raw,current_raw,factor,proofs):
     proof=proofs.get(symbol,{}).get(day)
-    if proof is None:raise ValueError('Unreviewed distribution/split: '+symbol+' '+day)
+    if proof is None:raise ValueError('Unreviewed distribution/split: %s %s (factor %.8f)'%(symbol,day,factor))
     amount=positive(proof['amount'])
     if amount>=previous_raw:raise ValueError('Invalid ordinary cash distribution')
     expected=(previous_raw/(previous_raw-amount),1+amount/current_raw)
