@@ -208,12 +208,20 @@ def online_prices(symbols,start,quotes):
         if sha(body)!=digest:raise ValueError('Online paired-price evidence mismatch')
         item=result.setdefault(symbol,{'raw':{},'adjusted':{},'evidence':{'online_context_sha256':[]}})
         values=normalized(body)
+        overlap=sorted(set(item['adjusted'])&set(values))
+        if item['adjusted'] and not overlap:
+            raise ValueError('Online adjusted contexts lack overlap: '+symbol)
+        if overlap:
+            anchor=overlap[-1]
+            scale=positive(item['adjusted'][anchor])/positive(values[anchor])
+            values={day:positive(value)*scale for day,value in values.items()}
         for day,price in body['raw'].items():
             if start<=day<=quotes['session']:
                 if day in item['raw'] and not splice_raw_ok(
                         positive(item['raw'][day]),positive(price)):
                     raise ValueError('Previously sealed native price changed: '+symbol+' '+day)
-                item['raw'][day]=price;item['adjusted'][day]=values[day]
+                item['raw'][day]=price
+                if day not in item['adjusted']:item['adjusted'][day]=values[day]
         item['evidence']['online_context_sha256'].append(digest)
     required={start,quotes['previous_session'],quotes['session']}
     return {s:p for s,p in result.items() if required<=set(p['raw'])}

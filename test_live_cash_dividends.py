@@ -1,9 +1,10 @@
 import io
 import unittest
+from unittest.mock import MagicMock
 
 import openpyxl
 
-from live_cash_dividends import spy_distributions,check_adjustment
+from live_cash_dividends import spy_distributions,check_adjustment,load_proofs
 
 
 class CashDistributionTests(unittest.TestCase):
@@ -21,6 +22,14 @@ class CashDistributionTests(unittest.TestCase):
         with self.assertRaises(ValueError):spy_distributions(self.workbook(cusip='wrong'))
         with self.assertRaises(ValueError):spy_distributions(self.workbook(capital='1'))
         self.assertEqual(spy_distributions(self.workbook(capital='1'),{'2026-12-18'}),{})
+
+    def test_reviewed_wdc_cash_distribution_is_available_without_database_rows(self):
+        connection=MagicMock();cursor=connection.cursor.return_value.__enter__.return_value
+        cursor.fetchall.return_value=[]
+        proof=load_proofs(connection)['WDC']['2026-12-04']
+        self.assertEqual(proof['amount'],.175)
+        self.assertEqual(proof['source_document_sha256'],
+                         '8309f7f5021a1c16a99eaa8210661a4d258e96e645e1e509506f656397d3260d')
 
     def test_new_cash_amount_must_reconcile_to_source_factor(self):
         proofs={'X':{'2026-11-04':{'amount':1.}}}

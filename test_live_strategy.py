@@ -195,9 +195,24 @@ class ResultPublicationTests(unittest.TestCase):
         with patch('live_strategy.db_sources.db',return_value=connection),patch('live_strategy.requests.get') as get:
             result=online_prices(['X'],'2026-11-02',q)
         self.assertEqual(result['X']['raw']['2026-11-04'],144.10)
-        self.assertAlmostEqual(result['X']['adjusted']['2026-11-04'],144.10/120.)
+        self.assertAlmostEqual(result['X']['adjusted']['2026-11-04'],1.2)
         self.assertEqual(result['X']['evidence']['online_context_sha256'],[sha(first),sha(second)])
         get.assert_not_called()
+
+    def test_new_online_context_dates_inherit_the_sealed_adjustment_scale(self):
+        first={'raw':{'2026-11-02':120.,'2026-11-03':132.,'2026-11-04':144.},
+               'adjusted':{'2026-11-02':120.,'2026-11-03':132.,'2026-11-04':144.},
+               'normalized':{'2026-11-02':1.,'2026-11-03':1.1,'2026-11-04':1.2}}
+        second={'raw':{'2026-11-03':132.,'2026-11-04':144.,'2026-11-05':156.},
+                'adjusted':{'2026-11-03':132.,'2026-11-04':144.,'2026-11-05':156.},
+                'normalized':{'2026-11-03':2.2,'2026-11-04':2.4,'2026-11-05':2.6}}
+        connection=MagicMock();cursor=connection.cursor.return_value.__enter__.return_value
+        cursor.fetchall.return_value=[('X',first,sha(first)),('X',second,sha(second))]
+        q={'session':'2026-11-05','previous_session':'2026-11-04','intraday':False}
+        with patch('live_strategy.db_sources.db',return_value=connection):
+            result=online_prices(['X'],'2026-11-02',q)
+        self.assertEqual(result['X']['adjusted'],{'2026-11-02':1.,'2026-11-03':1.1,
+                                                 '2026-11-04':1.2,'2026-11-05':1.3})
 
     def test_overlapping_online_contexts_still_reject_material_price_changes(self):
         first={'raw':{'2026-11-02':120.,'2026-11-03':132.,'2026-11-04':144.},
