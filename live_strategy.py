@@ -334,10 +334,11 @@ def calculate_equity(anchor,quotes,prices,calendar,cash_proofs=None):
         source=prices[symbol];raw,adj=source['raw'],source['adjusted'];q=quotes['quotes'][symbol]
         if not required<=set(raw):raise ValueError('Missing required daily prices: '+symbol)
         if not close_enough(raw[previous],q['pc']):
-            if not close_enough(adj[previous],q['pc']):
-                raise ValueError('Previous close disagrees: '+symbol)
             factor=(adj[end]/raw[end])/(adj[previous]/raw[previous])
             check_adjustment(symbol,end,raw[previous],raw[end],factor,cash_proofs or {})
+            proof=(cash_proofs or {}).get(symbol,{}).get(end)
+            if not close_enough(q['pc'],raw[previous]-proof['amount']):
+                raise ValueError('Previous close disagrees: '+symbol)
         if not quotes.get('intraday') and not close_enough(raw[end],q['p']):
             raise ValueError('Closing quote disagrees: '+symbol)
         # An unreviewed unit change must not be hidden in a source adjustment.

@@ -78,6 +78,18 @@ class IndependentEquityTests(unittest.TestCase):
         self.assertAlmostEqual(live['last']/live['entry'],expected)
         self.assertEqual(result['last_session'],'20261103')
 
+    def test_normalized_adjusted_prices_require_reviewed_cash_and_native_previous_close(self):
+        self.quotes['quotes']['X']['pc']=131.
+        self.prices['X']['adjusted']={'2026-11-02':1.2*131/132,'2026-11-03':1.31,'2026-11-04':1.44}
+        with self.assertRaisesRegex(ValueError,'Unreviewed distribution'):
+            calculate_equity(self.anchor,self.quotes,self.prices,self.calendar)
+        proofs={'X':{'2026-11-04':{'amount':1.}}}
+        result=calculate_equity(self.anchor,self.quotes,self.prices,self.calendar,proofs)
+        self.assertAlmostEqual(result['today']['pct'],144/131-1)
+        self.quotes['quotes']['X']['pc']=130.5
+        with self.assertRaisesRegex(ValueError,'Previous close disagrees: X'):
+            calculate_equity(self.anchor,self.quotes,self.prices,self.calendar,proofs)
+
     def test_rebuilt_current_year_accounts_include_ordinary_dividends_without_mutating_old_version(self):
         from research.install_live_account_basis import rebuild
         old=copy.deepcopy(self.anchor)

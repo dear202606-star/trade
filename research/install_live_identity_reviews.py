@@ -86,7 +86,7 @@ def run():
             c.commit()
         cash_dates=[
             {'symbol':'WDC','date':'2026-12-04','amount':.175,
-             'source':'https://www.sec.gov/Archives/edgar/data/106040/000162828026066933/wdc-20261002.htm'},
+             'source':'https://www.sec.gov/Archives/edgar/data/106040/000162828026066882/a4ex991-pressreleaseq127.htm'},
             {'symbol':'NEM','date':'2026-11-25','amount':.26,
              'source':'https://investors.newmont.com/investors/news-release/news-details/2026/Newmont-Reports-Third-Quarter-2026-Results-with-Record-Third-Quarter-Adjusted-Net-Income-Positioned-to-Achieve-Full-Year-Guidance-Provides-Update-on-Red-Chris-Block-Cave-Project/default.aspx'}]
         for proof in cash_dates:

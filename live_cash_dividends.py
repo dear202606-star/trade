@@ -9,6 +9,16 @@ import requests
 from live_strategy import sha,positive
 
 SSGA='https://www.ssga.com/library-content/products/fund-data/etfs/us/spdr-etf-historical-distributions.xlsx'
+REVIEWED_CASH_DISTRIBUTIONS={
+    'WDC':{'2026-12-04':{
+        'symbol':'WDC','date':'2026-12-04','amount':.175,
+        'kind':'ordinary_cash_distribution',
+        'source':'https://www.sec.gov/Archives/edgar/data/106040/000162828026066882/a4ex991-pressreleaseq127.htm',
+        'source_document_sha256':'8309f7f5021a1c16a99eaa8210661a4d258e96e645e1e509506f656397d3260d',
+        'record_date':'2026-12-04','payment_date':'2026-12-17',
+        'source_row':['WD’s Board of Directors declared a cash dividend of $0.175 per share',
+                      'paid on December 17, 2026','record as of December 4, 2026']}}
+}
 
 
 def spy_distributions(content,wanted=None):
@@ -35,7 +45,7 @@ def spy_distributions(content,wanted=None):
 
 
 def load_proofs(connection):
-    result={}
+    result={symbol:dict(dates) for symbol,dates in REVIEWED_CASH_DISTRIBUTIONS.items()}
     with connection.cursor() as cursor:
         cursor.execute("select metrics from sys_event where source='live_cash_date_review' and status='pass' order by id")
         for (metrics,) in cursor.fetchall():
