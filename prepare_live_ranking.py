@@ -5,20 +5,20 @@ import json
 from concurrent.futures import ThreadPoolExecutor,as_completed
 from pathlib import Path
 
-import requests
 from psycopg2.extras import Json,execute_values
 
 import db_ref
 import db_sources
 import live_quotes
 import market_calendar
-from live_strategy import fetch_daily,fetch_daily_yahoo,sha,close_enough
+from live_strategy import fetch_daily_resilient,sha,close_enough
 
 
-# FDXF/HONA/SPY 是收益基准，SKYD_WS 被 SKYD 的权证条款直接索引
-# （live_ranking.calculate 用 contexts[warrant]）。它们缺 context 只会把
-# 故障推迟成 KeyError，所以必须继续整批 fail-closed，绝不隔离放行。
-REQUIRED_RANKING_INPUTS = frozenset({'FDXF', 'HONA', 'SPY', 'SKYD_WS'})
+# FDXF/HONA/SPY 是收益基准，缺输入必须整批 fail-closed。
+REQUIRED_RANKING_INPUTS = frozenset({'FDXF', 'HONA', 'SPY'})
+# SKYD_WS 不是收益序列，只给 SKYD 的权证条款提供当前估值点；采集失败应
+# 隔离 SKYD 本身，而不是让 500 只成分股一起停更。
+DERIVED_RANKING_INPUTS = frozenset({'SKYD_WS'})
 # 隔离只用于零星故障。超过这个规模说明是系统性问题（供应商换基准、日历
 # 错位、身份污染），整批仍然失败才是正确答案。
 MAX_QUARANTINED_RANKING_INPUTS = 3
@@ -275,7 +275,7 @@ def prepare(path=None, *, snapshot=None):
         with connection.cursor() as cursor:
             cursor.execute('select symbol from live_ranking_context where base_year=%s and session=%s and phase=%s',(year,session,phase))
             done={r[0] for r in cursor.fetchall()}
-        targets=sorted((pool|REQUIRED_RANKING_INPUTS)-done)
+        targets=sorted((pool|REQUIRED_RANKING_INPUTS|DERIVED_RANKING_INPUTS)-done)
         if not targets:
             print('Current ranking evidence already online; no collection',flush=True);return True,[]
         records=directory(connection,path)['records'];mapping={}
@@ -304,19 +304,10 @@ def prepare(path=None, *, snapshot=None):
                 old=previous[0]
                 if sha(old)!=previous[1]:raise ValueError('Previous ranking context hash mismatch')
                 begin=q['previous_session'] if old['source_end']==session else old['source_end']
-            # 2026-11-06：东方财富对 CI 出口 IP 间歇断连，增加 Yahoo 日线兜底。
-            # 只在「网络故障」与「目录身份不匹配」两类错误时切换；schema/空数据
-            # 等数据性错误仍然 fail-closed，防止用兜底掩盖真实源损坏。
+            # 东方财富 → Yahoo；schema/日期/复权形状错误仍由下游门禁
+            # fail-closed，只有网络与目录身份不匹配会切换。
             def fetch_window(start):
-                try:
-                    d=fetch_daily(provider_symbol,market,start,session)
-                    d['provider']='eastmoney'
-                except (requests.RequestException,ValueError) as exc:
-                    if isinstance(exc,ValueError) and 'Daily source identity mismatch' not in str(exc):
-                        raise
-                    d=fetch_daily_yahoo(provider_symbol,start,session)
-                    d['fallback_reason']=str(exc)[:120]
-                return d
+                return fetch_daily_resilient(provider_symbol,market,start,session)
             data=fetch_window(begin)
             # 低流动性证券（如 SKYD_WS 分拆权证）在衔接日可能无成交，新窗口
             # 里就没有 begin 这根 bar。往前扩 20 个自然日重取一次，让新旧
@@ -344,10 +335,20 @@ def prepare(path=None, *, snapshot=None):
                     raise ValueError('Session raw/adjusted pair unavailable; retry collection: '+symbol)
                 if phase=='close' and not close_enough(data['raw'][session],quote['p']):
                     raise ValueError('Closing bar not settled; retry collection: '+symbol)
+            if symbol in DERIVED_RANKING_INPUTS and (session not in data['raw'] or session not in data['adjusted']):
+                raise ValueError('Derived current-session input unavailable; retry collection: '+symbol)
             body={'symbol':symbol,'provider_symbol':provider_symbol,'market':market,
                   'source_start':min(data['raw']),'source_end':session,
                   'splice_begin':begin,**data}
-            if previous:
+            if previous and symbol in DERIVED_RANKING_INPUTS:
+                old,digest=previous
+                if sha(old)!=digest:raise ValueError('Previous derived context hash mismatch')
+                first=min(data['adjusted'])
+                body['normalized']={d:v/data['adjusted'][first] for d,v in data['adjusted'].items()}
+                body['derived_current_only']={'reason':'warrant is a point-in-time valuation input, not a return series',
+                                               'session':session}
+                body['previous_context_sha256']=digest
+            elif previous:
                 old,digest=previous;values=normalized(old)
                 # 拼接锚点取「新旧序列共有、且不晚于 begin」的最近交易日。
                 # 稀疏标的 begin 当日可能无成交，但锚点必须真实存在，且两侧
@@ -386,8 +387,8 @@ def prepare(path=None, *, snapshot=None):
                     body=future.result()
                 except Exception as exc:
                     entry={'symbol':symbol,'error':str(exc)[:160]}
-                    # 基准与权证缺输入只会把故障推迟成 KeyError，必须整批失败；
-                    # 普通成分股则隔离，让它缺席本场排名而不是冻结全部标的。
+                    # 收益基准失败必须整批失败；成分股与派生权证点隔离，避免
+                    # 单只供应商故障冻结全部标的。
                     (errors if symbol in REQUIRED_RANKING_INPUTS
                      else quarantined).append(entry)
                     continue
@@ -395,11 +396,7 @@ def prepare(path=None, *, snapshot=None):
                 if len(pending)>=25:
                     flush();print('Online ranking inputs',success,'/',len(targets),flush=True)
         flush()
-        # targets 里的每个符号都是 calculate 的实际输入：pool 之外还包括
-        # FDXF/HONA/SPY 等基准，以及 SKYD 分拆权证 SKYD_WS（calculate 直接
-        # 索引 contexts[warrant]）。这两类失败一律 fail-closed。
-        # 2026-11-21：普通成分股的采集失败改为隔离放行——一只票的复权证据
-        # 存疑曾把 504 只全部扣住，并让备库 preview 冻结三天。隔离规模一旦
+        # 基准必须齐全；普通成分股和派生权证点按隔离上限处理。隔离规模一旦
         # 超过阈值即视为系统性故障，重新整批 fail-closed。
         ok,errors,quarantined=ranking_input_outcome(errors,quarantined)
         summary={'session':session,'requested':len(targets),'stored':success,

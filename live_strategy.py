@@ -23,10 +23,13 @@ YAHOO_TPL='https://query1.finance.yahoo.com/v8/finance/chart/%s'
 # 东方财富对 CI 出口 IP 间歇断连时的备用通道（与 yahoo_fetch 同策略，日线粒度）
 YAHOO_CHANNELS=(
     ('direct',YAHOO_TPL),
+    ('query2','https://query2.finance.yahoo.com/v8/finance/chart/%s'),
     ('translate','https://query1-finance-yahoo-com.translate.goog/v8/finance/chart/%s'),
+    ('jina','https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/%s'),
     ('codetabs','https://api.codetabs.com/v1/proxy?quest=https://query1.finance.yahoo.com/v8/finance/chart/%s'),
     ('allorigins','https://api.allorigins.win/raw?url=https://query1.finance.yahoo.com/v8/finance/chart/%s'),
 )
+YAHOO_SYMBOL_ALIASES={'SKYD_WS':'SKYD-WT'}
 
 
 def sha(value):
@@ -82,12 +85,16 @@ def fetch_daily(symbol,market,start,end):
     return {'raw':series[0],'adjusted':series[1],'evidence':evidence}
 
 
+def yahoo_code(symbol):
+    return YAHOO_SYMBOL_ALIASES.get(symbol,symbol.replace('.','-').replace('_','-').upper())
+
+
 def parse_daily_yahoo(payload,symbol,start,end):
     """Yahoo chart 日线解析：身份回显校验 + raw/adjclose 同构。"""
     result=(payload.get('chart') or {}).get('result') or []
     if len(result)!=1:raise ValueError('Yahoo source identity mismatch: '+symbol)
     data=result[0]
-    if (data.get('meta') or {}).get('symbol','').upper()!=symbol.upper():
+    if (data.get('meta') or {}).get('symbol','').upper()!=yahoo_code(symbol):
         raise ValueError('Yahoo source identity mismatch: '+symbol)
     ts=data.get('timestamp') or []
     quote=((data.get('indicators') or {}).get('quote') or [{}])[0]
@@ -106,9 +113,19 @@ def parse_daily_yahoo(payload,symbol,start,end):
     return raw,adjusted
 
 
+def _yahoo_payload(response,name):
+    try:return response.json()
+    except ValueError:
+        if name!='jina':raise
+        marker='Markdown Content:'
+        text=response.text
+        if marker not in text:raise
+        return json.loads(text.split(marker,1)[1].strip())
+
+
 def fetch_daily_yahoo(symbol,start,end):
     """东方财富不可达时的备用日线通路（raw+adjusted，含证据）。"""
-    yahoo_symbol=symbol.replace('.','-')       # BRK.B → BRK-B
+    yahoo_symbol=yahoo_code(symbol)       # BRK.B → BRK-B；SKYD_WS → SKYD-WT
     # Yahoo period1/period2 均为含边界的时间戳；美股日线 bar 的时间戳在当日
     # 13:30/14:30 UTC，因此 period1 取 start 当日零点即可精确排除窗口外 bar，
     # period2 取 end 次日零点即可包含 end 当日 bar（已实测否则引入窗口外日期）。
@@ -116,8 +133,7 @@ def fetch_daily_yahoo(symbol,start,end):
     period2=int(dt.datetime.fromisoformat(end+'T00:00:00+00:00').timestamp())+86400
     tail='?period1=%d&period2=%d&interval=1d&events=div%%2Csplits&includeAdjustedClose=true'%(period1,period2)
     last_error=None
-    for attempt in range(4):
-        name,tpl=YAHOO_CHANNELS[attempt%len(YAHOO_CHANNELS)]
+    for attempt,(name,tpl) in enumerate(YAHOO_CHANNELS):
         if name=='translate':url=(tpl%yahoo_symbol)+tail+'&_x_tr_sl=en&_x_tr_tl=zh-CN&_x_tr_hl=en'
         elif name in ('codetabs','allorigins'):
             import urllib.parse
@@ -125,13 +141,34 @@ def fetch_daily_yahoo(symbol,start,end):
         else:url=(tpl%yahoo_symbol)+tail
         try:
             response=requests.get(url,headers={'User-Agent':'Mozilla/5.0'},timeout=35)
-            response.raise_for_status()
-            raw,adjusted=parse_daily_yahoo(response.json(),symbol,start,end)
+            response.raise_for_status();payload=_yahoo_payload(response,name)
+            if not (payload.get('chart') or {}).get('result'):
+                raise RuntimeError('Yahoo chart has no result: '+symbol)
+            raw,adjusted=parse_daily_yahoo(payload,symbol,start,end)
             return {'raw':raw,'adjusted':adjusted,'provider':'yahoo',
-                    'evidence':{'yahoo':{'url':response.url,'payload':response.json()}}}
+                    'evidence':{'yahoo':{'url':response.url,'payload':payload}}}
         except requests.RequestException as exc:
+            last_error=exc
+            time.sleep(15 if getattr(exc.response,'status_code',None)==429 else attempt+1)
+        except RuntimeError as exc:
             last_error=exc;time.sleep(attempt+1)
     raise RuntimeError('Yahoo daily source unreachable after channel rotation: %s (%s)'%(symbol,last_error))
+
+
+def fetch_daily_resilient(symbol,market,start,end):
+    """主源网络或身份失败时切换 Yahoo，数据性错误仍 fail-closed。"""
+    try:
+        data=fetch_daily(symbol,market,start,end);data['provider']='eastmoney';return data
+    except (requests.RequestException,ValueError) as exc:
+        if isinstance(exc,ValueError) and 'Daily source identity mismatch' not in str(exc):raise
+        reason='eastmoney: '+str(exc)[:120]
+    try:
+        data=fetch_daily_yahoo(symbol,start,end)
+    except (requests.RequestException,RuntimeError) as exc:
+        raise RuntimeError('All daily sources unavailable: %s (eastmoney: %s; yahoo: %s)'
+                           %(symbol,reason,str(exc)[:120])) from exc
+    data['fallback_reason']=reason
+    return data
 
 
 def provider_markets(symbols):
@@ -156,7 +193,7 @@ def provider_markets(symbols):
 def online_prices(symbols,start,quotes):
     """Read sealed paired facts before making any external request."""
     if not symbols:return {}
-    from prepare_live_ranking import normalized
+    from prepare_live_ranking import normalized,splice_raw_ok
     phase='intraday' if quotes['intraday'] else 'close';connection=db_sources.db();result={}
     try:
         with connection.cursor() as cursor:
@@ -173,7 +210,8 @@ def online_prices(symbols,start,quotes):
         values=normalized(body)
         for day,price in body['raw'].items():
             if start<=day<=quotes['session']:
-                if day in item['raw'] and not close_enough(item['raw'][day],price):
+                if day in item['raw'] and not splice_raw_ok(
+                        positive(item['raw'][day]),positive(price)):
                     raise ValueError('Previously sealed native price changed: '+symbol+' '+day)
                 item['raw'][day]=price;item['adjusted'][day]=values[day]
         item['evidence']['online_context_sha256'].append(digest)
@@ -441,7 +479,7 @@ def run_equity():
     prices.update(online_prices([s for s in symbols if s not in prices],start,quotes))
     markets=provider_markets([s for s in symbols if s not in prices])
     with ThreadPoolExecutor(max_workers=5) as pool:
-        futures={pool.submit(fetch_daily,s.replace('.','_'),markets[s],start,quotes['session']):s for s in symbols if s not in prices}
+        futures={pool.submit(fetch_daily_resilient,s.replace('.','_'),markets[s],start,quotes['session']):s for s in symbols if s not in prices}
         for future in as_completed(futures):
             symbol=futures[future]
             try:prices[symbol]=future.result()

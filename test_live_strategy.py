@@ -1,8 +1,12 @@
 import copy
+import datetime as dt
+import json
 import unittest
 from unittest.mock import MagicMock,patch
 
-from live_strategy import calculate_equity,parse_daily,validate_anchor,store,online_prices,sha,fetch_daily
+from live_strategy import (calculate_equity,parse_daily,validate_anchor,store,online_prices,sha,
+                           fetch_daily,parse_daily_yahoo,fetch_daily_yahoo,yahoo_code,
+                           fetch_daily_resilient)
 import requests
 from market_calendar import Calendar,fingerprint
 from research.install_exchange_calendar import CALENDAR
@@ -91,6 +95,66 @@ class IndependentEquityTests(unittest.TestCase):
         body['data']['klines']*=2
         with self.assertRaises(ValueError):parse_daily(body,'X',105)
 
+    def test_yahoo_warrant_alias_uses_canonical_symbol_and_rejects_underlying(self):
+        self.assertEqual(yahoo_code('SKYD_WS'),'SKYD-WT')
+        self.assertEqual(yahoo_code('BRK.B'),'BRK-B')
+        stamp=int(dt.datetime(2026,12,4,21,tzinfo=dt.timezone.utc).timestamp())
+        payload={'chart':{'result':[{'meta':{'symbol':'SKYD-WT'},'timestamp':[stamp],
+            'indicators':{'quote':[{'close':[2.2]}],
+                          'adjclose':[{'adjclose':[2.2]}]}}]}}
+        raw,adjusted=parse_daily_yahoo(payload,'SKYD_WS','2026-12-04','2026-12-04')
+        self.assertEqual(raw,{'2026-12-04':2.2})
+        self.assertEqual(adjusted,raw)
+        payload['chart']['result'][0]['meta']['symbol']='SKYD'
+        with self.assertRaisesRegex(ValueError,'Yahoo source identity mismatch'):
+            parse_daily_yahoo(payload,'SKYD_WS','2026-12-04','2026-12-04')
+
+    def test_yahoo_fetch_requests_warrant_with_real_vendor_symbol(self):
+        stamp=int(dt.datetime(2026,12,4,21,tzinfo=dt.timezone.utc).timestamp())
+        payload={'chart':{'result':[{'meta':{'symbol':'SKYD-WT'},'timestamp':[stamp],
+            'indicators':{'quote':[{'close':[2.2]}],
+                          'adjclose':[{'adjclose':[2.2]}]}}]}}
+        response=MagicMock();response.json.return_value=payload;response.url='https://example/SKYD-WT'
+        with patch('live_strategy.requests.get',return_value=response) as get:
+            result=fetch_daily_yahoo('SKYD_WS','2026-12-04','2026-12-04')
+        self.assertIn('/SKYD-WT?',get.call_args.args[0])
+        self.assertNotIn('SKYD_WS',get.call_args.args[0])
+        self.assertEqual(result['raw'],{'2026-12-04':2.2})
+
+    def test_yahoo_jina_channel_unwraps_markdown_json(self):
+        stamp=int(dt.datetime(2026,12,4,21,tzinfo=dt.timezone.utc).timestamp())
+        payload={'chart':{'result':[{'meta':{'symbol':'SPY'},'timestamp':[stamp],
+            'indicators':{'quote':[{'close':[500.]}],
+                          'adjclose':[{'adjclose':[499.]}]}}]}}
+        response=MagicMock();response.json.side_effect=ValueError('not json')
+        response.text='Title: test\n\nMarkdown Content:\n'+json.dumps(payload)
+        response.url='https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/SPY'
+        channels=(('jina','https://r.jina.ai/https://query1.finance.yahoo.com/v8/finance/chart/%s'),)
+        with patch('live_strategy.YAHOO_CHANNELS',channels),patch('live_strategy.requests.get',return_value=response):
+            result=fetch_daily_yahoo('SPY','2026-12-04','2026-12-04')
+        self.assertEqual(result['adjusted'],{'2026-12-04':499.})
+
+    def test_resilient_fetch_uses_yahoo_after_primary_failure(self):
+        data={'raw':{'2026-12-04':1.},'adjusted':{'2026-12-04':1.},'provider':'yahoo'}
+        with patch('live_strategy.fetch_daily',side_effect=requests.ConnectionError('down')), \
+             patch('live_strategy.fetch_daily_yahoo',return_value=data) as yahoo:
+            result=fetch_daily_resilient('SPY',106,'2026-12-04','2026-12-04')
+        self.assertIs(result,data);yahoo.assert_called_once()
+        self.assertIn('eastmoney',result['fallback_reason'])
+
+    def test_all_daily_sources_failing_remains_fail_closed(self):
+        with patch('live_strategy.fetch_daily',side_effect=requests.ConnectionError('down')), \
+             patch('live_strategy.fetch_daily_yahoo',side_effect=RuntimeError('down')), \
+             self.assertRaisesRegex(RuntimeError,'All daily sources unavailable'):
+            fetch_daily_resilient('SPY',106,'2026-12-04','2026-12-04')
+
+    def test_resilient_fetch_does_not_hide_schema_corruption(self):
+        with patch('live_strategy.fetch_daily',side_effect=ValueError('Unexpected daily source schema')), \
+             patch('live_strategy.fetch_daily_yahoo') as yahoo:
+            with self.assertRaisesRegex(ValueError,'Unexpected daily source schema'):
+                fetch_daily_resilient('SPY',106,'2026-12-04','2026-12-04')
+        yahoo.assert_not_called()
+
 
 class ResultPublicationTests(unittest.TestCase):
     def test_existing_online_paired_prices_need_no_external_fetch(self):
@@ -104,6 +168,36 @@ class ResultPublicationTests(unittest.TestCase):
         self.assertEqual(result['X']['raw']['2026-11-04'],144)
         self.assertAlmostEqual(result['X']['adjusted']['2026-11-04'],1.2)
         get.assert_not_called()
+
+    def test_overlapping_online_contexts_allow_small_cross_source_price_drift(self):
+        first={'raw':{'2026-11-02':120.,'2026-11-03':132.,'2026-11-04':144.},
+               'adjusted':{'2026-11-02':120.,'2026-11-03':132.,'2026-11-04':144.},
+               'normalized':{'2026-11-02':1.,'2026-11-03':1.1,'2026-11-04':1.2}}
+        second={'raw':{'2026-11-03':132.05,'2026-11-04':144.10},
+                'adjusted':{'2026-11-03':132.05,'2026-11-04':144.10},
+                'normalized':{'2026-11-03':1.1004166666666667,
+                              '2026-11-04':1.2008333333333333}}
+        connection=MagicMock();cursor=connection.cursor.return_value.__enter__.return_value
+        cursor.fetchall.return_value=[('X',first,sha(first)),('X',second,sha(second))]
+        q={'session':'2026-11-04','previous_session':'2026-11-03','intraday':False}
+        with patch('live_strategy.db_sources.db',return_value=connection),patch('live_strategy.requests.get') as get:
+            result=online_prices(['X'],'2026-11-02',q)
+        self.assertEqual(result['X']['raw']['2026-11-04'],144.10)
+        self.assertAlmostEqual(result['X']['adjusted']['2026-11-04'],144.10/120.)
+        self.assertEqual(result['X']['evidence']['online_context_sha256'],[sha(first),sha(second)])
+        get.assert_not_called()
+
+    def test_overlapping_online_contexts_still_reject_material_price_changes(self):
+        first={'raw':{'2026-11-02':120.,'2026-11-03':132.,'2026-11-04':144.},
+               'adjusted':{'2026-11-02':120.,'2026-11-03':132.,'2026-11-04':144.}}
+        second={'raw':{'2026-11-03':140.,'2026-11-04':144.},
+                'adjusted':{'2026-11-03':140.,'2026-11-04':144.}}
+        connection=MagicMock();cursor=connection.cursor.return_value.__enter__.return_value
+        cursor.fetchall.return_value=[('X',first,sha(first)),('X',second,sha(second))]
+        q={'session':'2026-11-04','previous_session':'2026-11-03','intraday':False}
+        with patch('live_strategy.db_sources.db',return_value=connection), \
+                self.assertRaisesRegex(ValueError,'Previously sealed native price changed: X 2026-11-03'):
+            online_prices(['X'],'2026-11-02',q)
 
     def test_transient_source_disconnect_retries_but_does_not_swallow_permanent_failure(self):
         response=MagicMock();response.json.return_value={'rc':0,'data':{'code':'X','market':105,

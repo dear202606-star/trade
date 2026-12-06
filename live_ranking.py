@@ -185,6 +185,9 @@ def calculate(variant,q,pool,sectors,members,reviews,contexts,initial,terms,refe
                 raise ValueError('Missing warrant entitlement evidence')
             asset=terms['PSKY']['additional_asset'];warrant=asset['trading_symbol'].replace(' ','_')
             if asset['units_per_common_share']!='1':raise ValueError('Unreviewed warrant units')
+            if warrant not in contexts:
+                excluded.append({'ticker':'SKYD','reason':'warrant_input_unavailable','source':warrant})
+                continue
             # No ordinary dividends in either common-security segment.
             lower=upper=(price+contexts[warrant]['raw'][session])/review['raw'][base]
         positive(lower);positive(upper)

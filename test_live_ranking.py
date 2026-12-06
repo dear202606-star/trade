@@ -5,7 +5,7 @@ import unittest
 from live_ranking import (select,joined_interval,continuous_member,calculate,
                           independent_close_ok)
 from prepare_live_ranking import (normalized, ranking_input_outcome,
-                                 REQUIRED_RANKING_INPUTS,
+                                 REQUIRED_RANKING_INPUTS, DERIVED_RANKING_INPUTS,
                                  MAX_QUARANTINED_RANKING_INPUTS)
 
 
@@ -175,16 +175,37 @@ class RankingInputQuarantineTests(unittest.TestCase):
             calculate('A', q, pool, sectors, [], {}, contexts, bodies, {}, 'ref')
 
     def test_benchmark_input_failure_blocks_even_with_room_to_quarantine(self):
-        # prepare() routes REQUIRED_RANKING_INPUTS into `errors`, not `quarantine`:
-        # FDXF/HONA/SPY are return benchmarks and SKYD_WS is indexed directly by
-        # SKYD's warrant terms, so its absence only defers the fault into a
-        # KeyError inside calculate().
+        # 收益基准失败必须整批阻断；派生权证点不在此列。
         for symbol in REQUIRED_RANKING_INPUTS:
             with self.subTest(symbol=symbol):
                 ok, hard, soft = ranking_input_outcome([{'symbol': symbol, 'error': 'x'}], [])
                 self.assertFalse(ok)
                 self.assertEqual([e['symbol'] for e in hard], [symbol])
                 self.assertEqual(soft, [])
+
+    def test_derived_warrant_failure_is_quarantinable(self):
+        self.assertNotIn('SKYD_WS',REQUIRED_RANKING_INPUTS)
+        self.assertIn('SKYD_WS',DERIVED_RANKING_INPUTS)
+        ok,hard,soft=ranking_input_outcome([],[{'symbol':'SKYD_WS','error':'unavailable'}])
+        self.assertTrue(ok);self.assertEqual(hard,[])
+        self.assertEqual([e['symbol'] for e in soft],['SKYD_WS'])
+
+    def test_missing_warrant_excludes_skyd_instead_of_freezing_whole_pool(self):
+        q,pool,sectors,bodies=self.fixture()
+        pool={'SKYD','A','B','C'}
+        sectors={**sectors,'SKYD':'Communication'}
+        bodies={**bodies,'SKYD':{'raw':{'2025-12-31':10.,'2026-11-04':80.},
+                                  'adjusted':{'2025-12-31':10.,'2026-11-04':80.}}}
+        q['quotes']['SKYD']={'p':80.}
+        reviews={'SKYD':{'effective_date':'2026-10-06',
+                         'raw':{'2025-12-31':10.,'2026-10-05':8.},
+                         'pre_boundary_cash_distributions':[]}}
+        terms={'PSKY':{'additional_asset':{'issued_on':'2026-10-13',
+              'trading_symbol':'SKYD WS','units_per_common_share':'1'}}}
+        payload,_=calculate('A',q,pool,sectors,[],reviews,bodies,bodies,terms,'ref')
+        self.assertEqual([r['ticker'] for r in payload['top']],['A','B','C'])
+        self.assertIn({'ticker':'SKYD','reason':'warrant_input_unavailable','source':'SKYD_WS'},
+                      payload['excluded'])
 
     def test_incidental_quarantine_publishes_but_systemic_one_does_not(self):
         entry = lambda s: [{'symbol': s, 'error': 'unstable factor shape'}]
