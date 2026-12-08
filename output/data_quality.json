@@ -1,14 +1,21 @@
 {
   "stats": {
-    "sina": 491,
+    "sina": 497,
     "yahoo": 3,
     "both": 495,
-    "quarantine": 7,
+    "quarantine": 1,
     "fail": 2
   },
   "total": 495,
-  "bad": 15,
+  "bad": 7,
   "rows": [
+    {
+      "ticker": "ABBV",
+      "ok": true,
+      "common_months": 162,
+      "month_diff": 7.177922700662975e-08,
+      "ret_diff": 5.1816718027453135e-08
+    },
     {
       "ticker": "AMD",
       "ok": true,
@@ -17,11 +24,11 @@
       "ret_diff": 2.282937705544441e-08
     },
     {
-      "ticker": "ABBV",
+      "ticker": "ABT",
       "ok": true,
-      "common_months": 162,
-      "month_diff": 7.177922700662975e-08,
-      "ret_diff": 5.1816718027453135e-08
+      "common_months": 286,
+      "month_diff": 6.035361277412221e-08,
+      "ret_diff": 3.5333908021684124e-09
     },
     {
       "ticker": "AOS",
@@ -31,11 +38,11 @@
       "ret_diff": 9.65414903575379e-09
     },
     {
-      "ticker": "ACN",
+      "ticker": "AES",
       "ok": true,
-      "common_months": 208,
-      "month_diff": 9.930469890839788e-08,
-      "ret_diff": 3.06723658693997e-08
+      "common_months": 286,
+      "month_diff": 7.758344988673116e-08,
+      "ret_diff": 1.3820318001123155e-08
     },
     {
       "ticker": "ADBE",
@@ -50,13 +57,6 @@
       "common_months": 286,
       "month_diff": 6.47630429284618e-08,
       "ret_diff": 3.40631842732364e-08
-    },
-    {
-      "ticker": "AES",
-      "ok": true,
-      "common_months": 286,
-      "month_diff": 7.758344988673116e-08,
-      "ret_diff": 1.3820318001123155e-08
     },
     {
       "ticker": "ABNB",
@@ -87,20 +87,6 @@
       "ret_diff": 2.692968070761026e-08
     },
     {
-      "ticker": "AKAM",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 1.1253213672013374e-07,
-      "ret_diff": 1.3990866909452393e-08
-    },
-    {
-      "ticker": "ABT",
-      "ok": true,
-      "common_months": 286,
-      "month_diff": 6.035361277412221e-08,
-      "ret_diff": 3.5333908021684124e-09
-    },
-    {
       "ticker": "ALB",
       "ok": true,
       "common_months": 280,
@@ -108,11 +94,18 @@
       "ret_diff": 2.3248263980590878e-08
     },
     {
-      "ticker": "ALLE",
+      "ticker": "ARE",
       "ok": true,
-      "common_months": 152,
-      "month_diff": 8.725077083049371e-08,
-      "ret_diff": 3.600569797868047e-08
+      "common_months": 312,
+      "month_diff": 5.8345763997991185e-08,
+      "ret_diff": 3.129642378585373e-08
+    },
+    {
+      "ticker": "ACN",
+      "ok": true,
+      "common_months": 208,
+      "month_diff": 9.930469890839788e-08,
+      "ret_diff": 3.06723658693997e-08
     },
     {
       "ticker": "ALGN",
@@ -129,11 +122,18 @@
       "ret_diff": 8.867232281772885e-08
     },
     {
-      "ticker": "GOOGL",
+      "ticker": "AKAM",
       "ok": true,
-      "common_months": 238,
-      "month_diff": 5.780557832402167e-08,
-      "ret_diff": 0.0
+      "common_months": 256,
+      "month_diff": 1.1253213672013374e-07,
+      "ret_diff": 1.3990866909452393e-08
+    },
+    {
+      "ticker": "ALLE",
+      "ok": true,
+      "common_months": 152,
+      "month_diff": 8.725077083049371e-08,
+      "ret_diff": 3.600569797868047e-08
     },
     {
       "ticker": "ALL",
@@ -143,32 +143,11 @@
       "ret_diff": 8.417151864392736e-09
     },
     {
-      "ticker": "ARE",
-      "ok": true,
-      "common_months": 312,
-      "month_diff": 5.8345763997991185e-08,
-      "ret_diff": 3.129642378585373e-08
-    },
-    {
-      "ticker": "GOOG",
-      "ok": true,
-      "common_months": 153,
-      "month_diff": 7.650101951917065e-08,
-      "ret_diff": 7.02146021325234e-08
-    },
-    {
       "ticker": "AMCR",
       "ok": true,
       "common_months": 91,
       "month_diff": 6.10807100454025e-08,
       "ret_diff": 9.65251834017522e-09
-    },
-    {
-      "ticker": "AMZN",
-      "ok": true,
-      "common_months": 286,
-      "month_diff": 6.796813423193271e-08,
-      "ret_diff": 5.888959075939226e-08
     },
     {
       "ticker": "MO",
@@ -178,11 +157,11 @@
       "ret_diff": 2.4806557030743193e-08
     },
     {
-      "ticker": "AEE",
+      "ticker": "AMZN",
       "ok": true,
-      "common_months": 280,
-      "month_diff": 4.479963988668345e-08,
-      "ret_diff": 3.138358861676238e-08
+      "common_months": 286,
+      "month_diff": 6.796813423193271e-08,
+      "ret_diff": 5.888959075939226e-08
     },
     {
       "ticker": "AEP",
@@ -192,18 +171,25 @@
       "ret_diff": 2.8861847134464824e-08
     },
     {
-      "ticker": "AMT",
+      "ticker": "GOOG",
       "ok": true,
-      "common_months": 280,
-      "month_diff": 6.044195921539597e-08,
-      "ret_diff": 6.572825417272554e-08
+      "common_months": 153,
+      "month_diff": 7.650101951917065e-08,
+      "ret_diff": 7.02146021325234e-08
     },
     {
-      "ticker": "AIG",
+      "ticker": "GOOGL",
       "ok": true,
-      "common_months": 286,
-      "month_diff": 6.332807878095537e-08,
-      "ret_diff": 2.710337621003589e-09
+      "common_months": 238,
+      "month_diff": 5.780557832402167e-08,
+      "ret_diff": 0.0
+    },
+    {
+      "ticker": "AEE",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 4.479963988668345e-08,
+      "ret_diff": 3.138358861676238e-08
     },
     {
       "ticker": "AXP",
@@ -211,6 +197,13 @@
       "common_months": 286,
       "month_diff": 7.914730959512895e-08,
       "ret_diff": 4.730722735768467e-08
+    },
+    {
+      "ticker": "AMP",
+      "ok": true,
+      "common_months": 232,
+      "month_diff": 7.669205270843804e-08,
+      "ret_diff": 1.2487118894455307e-08
     },
     {
       "ticker": "AME",
@@ -227,11 +220,11 @@
       "ret_diff": 4.080335114231559e-08
     },
     {
-      "ticker": "AMP",
+      "ticker": "APH",
       "ok": true,
-      "common_months": 232,
-      "month_diff": 7.669205270843804e-08,
-      "ret_diff": 1.2487118894455307e-08
+      "common_months": 280,
+      "month_diff": 9.300264558476101e-08,
+      "ret_diff": 2.7672128588562828e-08
     },
     {
       "ticker": "AWK",
@@ -241,6 +234,13 @@
       "ret_diff": 0.0
     },
     {
+      "ticker": "APA",
+      "ok": true,
+      "common_months": 79,
+      "month_diff": 8.383478022899737e-08,
+      "ret_diff": 2.4228737682818746e-08
+    },
+    {
       "ticker": "ADI",
       "ok": true,
       "common_months": 174,
@@ -248,11 +248,11 @@
       "ret_diff": 2.029818113591375e-08
     },
     {
-      "ticker": "APA",
+      "ticker": "AIG",
       "ok": true,
-      "common_months": 79,
-      "month_diff": 8.383478022899737e-08,
-      "ret_diff": 2.4228737682818746e-08
+      "common_months": 286,
+      "month_diff": 6.332807878095537e-08,
+      "ret_diff": 2.710337621003589e-09
     },
     {
       "ticker": "AON",
@@ -269,6 +269,13 @@
       "ret_diff": 9.837353598385334e-09
     },
     {
+      "ticker": "AMT",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 6.044195921539597e-08,
+      "ret_diff": 6.572825417272554e-08
+    },
+    {
       "ticker": "APTV",
       "ok": true,
       "common_months": 109,
@@ -276,18 +283,11 @@
       "ret_diff": 7.221301667748037e-09
     },
     {
-      "ticker": "ARES",
-      "ok": true,
-      "common_months": 152,
-      "month_diff": 8.934645467917335e-08,
-      "ret_diff": 9.3161569569844e-09
-    },
-    {
-      "ticker": "ACGL",
+      "ticker": "AMAT",
       "ok": true,
       "common_months": 256,
-      "month_diff": 3.593337816187869e-08,
-      "ret_diff": 2.7281461978390098e-08
+      "month_diff": 7.616010644362348e-08,
+      "ret_diff": 3.664298287020529e-08
     },
     {
       "ticker": "APP",
@@ -297,18 +297,11 @@
       "ret_diff": 6.405531438602452e-09
     },
     {
-      "ticker": "AAPL",
+      "ticker": "ARES",
       "ok": true,
-      "common_months": 286,
-      "month_diff": 0.010141218799655682,
-      "ret_diff": 0.01320536410204265
-    },
-    {
-      "ticker": "AMAT",
-      "ok": false,
-      "common_months": 256,
-      "month_diff": 0.028767020583410186,
-      "ret_diff": 0.03712203036351558
+      "common_months": 152,
+      "month_diff": 8.934645467917335e-08,
+      "ret_diff": 9.3161569569844e-09
     },
     {
       "ticker": "ADM",
@@ -325,11 +318,18 @@
       "ret_diff": 9.696239589018774e-09
     },
     {
-      "ticker": "APH",
+      "ticker": "AAPL",
       "ok": true,
-      "common_months": 280,
-      "month_diff": 9.300264558476101e-08,
-      "ret_diff": 2.7672128588562828e-08
+      "common_months": 286,
+      "month_diff": 9.184030114184338e-08,
+      "ret_diff": 3.7831168198110277e-08
+    },
+    {
+      "ticker": "ACGL",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 3.593337816187869e-08,
+      "ret_diff": 2.7281461978390098e-08
     },
     {
       "ticker": "AIZ",
@@ -346,18 +346,11 @@
       "ret_diff": 7.958361436521955e-08
     },
     {
-      "ticker": "T",
+      "ticker": "ADSK",
       "ok": true,
-      "common_months": 286,
-      "month_diff": 5.6441444962196385e-08,
-      "ret_diff": 2.411134847335461e-08
-    },
-    {
-      "ticker": "AXON",
-      "ok": true,
-      "common_months": 90,
-      "month_diff": 8.163090581270183e-08,
-      "ret_diff": 1.078895972561611e-08
+      "common_months": 256,
+      "month_diff": 4.467825853726737e-08,
+      "ret_diff": 1.7623322801085806e-09
     },
     {
       "ticker": "ATO",
@@ -367,11 +360,18 @@
       "ret_diff": 5.541528547148289e-08
     },
     {
-      "ticker": "BKR",
+      "ticker": "ADP",
       "ok": true,
-      "common_months": 61,
-      "month_diff": 4.231319428171787e-08,
-      "ret_diff": 1.4347248500357068e-08
+      "common_months": 192,
+      "month_diff": 4.961809851877774e-08,
+      "ret_diff": 6.271650487832403e-08
+    },
+    {
+      "ticker": "T",
+      "ok": true,
+      "common_months": 286,
+      "month_diff": 5.6441444962196385e-08,
+      "ret_diff": 2.411134847335461e-08
     },
     {
       "ticker": "BALL",
@@ -381,18 +381,18 @@
       "ret_diff": 9.81062435734259e-08
     },
     {
-      "ticker": "ADP",
+      "ticker": "BKR",
       "ok": true,
-      "common_months": 192,
-      "month_diff": 4.961809851877774e-08,
-      "ret_diff": 6.271650487832403e-08
+      "common_months": 61,
+      "month_diff": 4.231319428171787e-08,
+      "ret_diff": 1.4347248500357068e-08
     },
     {
-      "ticker": "ADSK",
+      "ticker": "AXON",
       "ok": true,
-      "common_months": 256,
-      "month_diff": 4.467825853726737e-08,
-      "ret_diff": 1.7623322801085806e-09
+      "common_months": 90,
+      "month_diff": 8.163090581270183e-08,
+      "ret_diff": 1.078895972561611e-08
     },
     {
       "ticker": "AZO",
@@ -412,15 +412,8 @@
       "ticker": "BAC",
       "ok": true,
       "common_months": 286,
-      "month_diff": 0.00534536390774254,
-      "ret_diff": 0.004727256081320963
-    },
-    {
-      "ticker": "BAX",
-      "ok": true,
-      "common_months": 286,
-      "month_diff": 7.143302149792419e-08,
-      "ret_diff": 6.90462584884699e-08
+      "month_diff": 3.5988622082427923e-08,
+      "ret_diff": 1.6645951728122554e-08
     },
     {
       "ticker": "BDX",
@@ -437,11 +430,11 @@
       "ret_diff": 6.530595264564454e-08
     },
     {
-      "ticker": "BRK.B",
+      "ticker": "BAX",
       "ok": true,
-      "common_months": 312,
-      "month_diff": 5.956604587353809e-08,
-      "ret_diff": 7.22062194480344e-08
+      "common_months": 286,
+      "month_diff": 7.143302149792419e-08,
+      "ret_diff": 6.90462584884699e-08
     },
     {
       "ticker": "BBY",
@@ -449,6 +442,13 @@
       "common_months": 280,
       "month_diff": 8.620766633882226e-08,
       "ret_diff": 2.4354793737302316e-09
+    },
+    {
+      "ticker": "BRK.B",
+      "ok": true,
+      "common_months": 312,
+      "month_diff": 5.956604587353809e-08,
+      "ret_diff": 7.22062194480344e-08
     },
     {
       "ticker": "BIIB",
@@ -465,13 +465,6 @@
       "ret_diff": 6.120523221575525e-08
     },
     {
-      "ticker": "BX",
-      "ok": true,
-      "common_months": 232,
-      "month_diff": 5.557588789173451e-08,
-      "ret_diff": 2.28697456527982e-08
-    },
-    {
       "ticker": "XYZ",
       "ok": true,
       "common_months": 24,
@@ -479,11 +472,25 @@
       "ret_diff": 1.0950565765277531e-07
     },
     {
+      "ticker": "BNY",
+      "ok": true,
+      "common_months": 286,
+      "month_diff": 5.885874410083147e-08,
+      "ret_diff": 7.472645835449043e-09
+    },
+    {
       "ticker": "BKNG",
       "ok": true,
       "common_months": 107,
       "month_diff": 7.937804702429219e-08,
       "ret_diff": 2.5003942805135182e-08
+    },
+    {
+      "ticker": "AVGO",
+      "ok": true,
+      "common_months": 131,
+      "month_diff": 6.756101433857964e-08,
+      "ret_diff": 1.2279873673470831e-08
     },
     {
       "ticker": "BA",
@@ -500,25 +507,11 @@
       "ret_diff": 6.8657866059140815e-09
     },
     {
-      "ticker": "BNY",
+      "ticker": "BX",
       "ok": true,
-      "common_months": 286,
-      "month_diff": 5.885874410083147e-08,
-      "ret_diff": 7.472645835449043e-09
-    },
-    {
-      "ticker": "BSX",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 4.5866826114959736e-08,
-      "ret_diff": 1.5419703958130526e-08
-    },
-    {
-      "ticker": "AVGO",
-      "ok": true,
-      "common_months": 131,
-      "month_diff": 6.756101433857964e-08,
-      "ret_diff": 1.2279873673470831e-08
+      "common_months": 232,
+      "month_diff": 5.557588789173451e-08,
+      "ret_diff": 2.28697456527982e-08
     },
     {
       "ticker": "BLDR",
@@ -535,53 +528,18 @@
       "ret_diff": 5.549008919025766e-08
     },
     {
+      "ticker": "BSX",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 4.5866826114959736e-08,
+      "ret_diff": 1.5419703958130526e-08
+    },
+    {
       "ticker": "BMY",
       "ok": true,
       "common_months": 286,
       "month_diff": 5.6969506889714694e-08,
       "ret_diff": 7.579510752364627e-08
-    },
-    {
-      "ticker": "BF.B",
-      "ok": true,
-      "common_months": 312,
-      "month_diff": 6.685334019707057e-08,
-      "ret_diff": 5.813686421163311e-09
-    },
-    {
-      "ticker": "BXP",
-      "ok": true,
-      "common_months": 280,
-      "month_diff": 8.035387288884976e-08,
-      "ret_diff": 7.1509594468111e-08
-    },
-    {
-      "ticker": "CDNS",
-      "ok": true,
-      "common_months": 312,
-      "month_diff": 4.6951084908819496e-08,
-      "ret_diff": 8.67368388224321e-08
-    },
-    {
-      "ticker": "CHRW",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 3.474315808649209e-05,
-      "ret_diff": 3.1067225525704956e-05
-    },
-    {
-      "ticker": "COF",
-      "ok": true,
-      "common_months": 312,
-      "month_diff": 5.8828540483446545e-08,
-      "ret_diff": 2.081840821954728e-08
-    },
-    {
-      "ticker": "CPT",
-      "ok": true,
-      "common_months": 280,
-      "month_diff": 7.469826024397719e-08,
-      "ret_diff": 4.534468001082814e-08
     },
     {
       "ticker": "BG",
@@ -591,18 +549,39 @@
       "ret_diff": 5.145715298304765e-08
     },
     {
-      "ticker": "CAH",
+      "ticker": "CDNS",
       "ok": true,
-      "common_months": 280,
-      "month_diff": 4.4123950715402316e-08,
-      "ret_diff": 4.752128979212955e-08
+      "common_months": 312,
+      "month_diff": 4.6951084908819496e-08,
+      "ret_diff": 8.67368388224321e-08
     },
     {
-      "ticker": "CARR",
+      "ticker": "BF.B",
       "ok": true,
-      "common_months": 81,
-      "month_diff": 6.16089472771364e-08,
-      "ret_diff": 5.465072838717333e-11
+      "common_months": 312,
+      "month_diff": 6.685334019707057e-08,
+      "ret_diff": 5.813686421163311e-09
+    },
+    {
+      "ticker": "CPT",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 7.469826024397719e-08,
+      "ret_diff": 4.534468001082814e-08
+    },
+    {
+      "ticker": "BXP",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 8.035387288884976e-08,
+      "ret_diff": 7.1509594468111e-08
+    },
+    {
+      "ticker": "COF",
+      "ok": true,
+      "common_months": 312,
+      "month_diff": 5.8828540483446545e-08,
+      "ret_diff": 2.081840821954728e-08
     },
     {
       "ticker": "CCL",
@@ -612,11 +591,25 @@
       "ret_diff": 2.539882348884248e-08
     },
     {
-      "ticker": "CVNA",
+      "ticker": "CARR",
       "ok": true,
-      "common_months": 117,
-      "month_diff": 7.88587868338908e-08,
-      "ret_diff": 4.6791389651801296e-08
+      "common_months": 81,
+      "month_diff": 6.16089472771364e-08,
+      "ret_diff": 5.465072838717333e-11
+    },
+    {
+      "ticker": "CAH",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 4.4123950715402316e-08,
+      "ret_diff": 4.752128979212955e-08
+    },
+    {
+      "ticker": "CHRW",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 3.474315808649209e-05,
+      "ret_diff": 3.1067225525704956e-05
     },
     {
       "ticker": "CBOE",
@@ -624,20 +617,6 @@
       "common_months": 100,
       "month_diff": 5.491883436903322e-08,
       "ret_diff": 4.3770231661355297e-08
-    },
-    {
-      "ticker": "CBRE",
-      "ok": true,
-      "common_months": 106,
-      "month_diff": 9.806535916645487e-08,
-      "ret_diff": 1.3515668584318519e-09
-    },
-    {
-      "ticker": "CASY",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 6.295260512878542e-08,
-      "ret_diff": 7.37684429097385e-08
     },
     {
       "ticker": "CDW",
@@ -654,11 +633,25 @@
       "ret_diff": 1.4456883912217222e-08
     },
     {
+      "ticker": "CASY",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 6.295260512878542e-08,
+      "ret_diff": 7.37684429097385e-08
+    },
+    {
       "ticker": "CAT",
       "ok": true,
       "common_months": 312,
       "month_diff": 5.96433222810333e-08,
       "ret_diff": 1.2648548097793366e-08
+    },
+    {
+      "ticker": "CVNA",
+      "ok": true,
+      "common_months": 117,
+      "month_diff": 7.88587868338908e-08,
+      "ret_diff": 4.6791389651801296e-08
     },
     {
       "ticker": "CNC",
@@ -675,18 +668,11 @@
       "ret_diff": 4.341619908032612e-08
     },
     {
-      "ticker": "SCHW",
+      "ticker": "CHTR",
       "ok": true,
-      "common_months": 240,
-      "month_diff": 6.690738396653018e-08,
-      "ret_diff": 6.400370244907805e-08
-    },
-    {
-      "ticker": "CMG",
-      "ok": true,
-      "common_months": 232,
-      "month_diff": 1.0811485351425176e-07,
-      "ret_diff": 2.474398219654006e-08
+      "common_months": 192,
+      "month_diff": 7.817384051200804e-08,
+      "ret_diff": 2.0466878747349426e-08
     },
     {
       "ticker": "CF",
@@ -696,25 +682,32 @@
       "ret_diff": 9.971888759174874e-08
     },
     {
-      "ticker": "CHTR",
-      "ok": true,
-      "common_months": 192,
-      "month_diff": 7.817384051200804e-08,
-      "ret_diff": 2.0466878747349426e-08
-    },
-    {
-      "ticker": "CVX",
-      "ok": true,
-      "common_months": 286,
-      "month_diff": 6.793563933626956e-08,
-      "ret_diff": 5.393072877168947e-09
-    },
-    {
-      "ticker": "CHD",
+      "ticker": "CRL",
       "ok": true,
       "common_months": 280,
-      "month_diff": 4.960514687901707e-08,
-      "ret_diff": 4.6487202087774904e-08
+      "month_diff": 8.377915405866077e-08,
+      "ret_diff": 3.6934977076796827e-08
+    },
+    {
+      "ticker": "CMG",
+      "ok": true,
+      "common_months": 232,
+      "month_diff": 1.0811485351425176e-07,
+      "ret_diff": 2.474398219654006e-08
+    },
+    {
+      "ticker": "CBRE",
+      "ok": true,
+      "common_months": 106,
+      "month_diff": 9.806535916645487e-08,
+      "ret_diff": 1.3515668584318519e-09
+    },
+    {
+      "ticker": "SCHW",
+      "ok": true,
+      "common_months": 240,
+      "month_diff": 6.690738396653018e-08,
+      "ret_diff": 6.400370244907805e-08
     },
     {
       "ticker": "CIEN",
@@ -724,18 +717,11 @@
       "ret_diff": 8.677353524610965e-08
     },
     {
-      "ticker": "CB",
+      "ticker": "CVX",
       "ok": true,
-      "common_months": 256,
-      "month_diff": 6.985004463722078e-08,
-      "ret_diff": 8.407935681020717e-09
-    },
-    {
-      "ticker": "CRL",
-      "ok": false,
-      "common_months": 280,
-      "month_diff": 0.05622552081950971,
-      "ret_diff": 0.09770399354426895
+      "common_months": 286,
+      "month_diff": 6.793563933626956e-08,
+      "ret_diff": 5.393072877168947e-09
     },
     {
       "ticker": "CI",
@@ -745,32 +731,11 @@
       "ret_diff": 2.136388022044855e-08
     },
     {
-      "ticker": "CINF",
+      "ticker": "CB",
       "ok": true,
       "common_months": 256,
-      "month_diff": 6.222242776576792e-08,
-      "ret_diff": 5.883061326983352e-08
-    },
-    {
-      "ticker": "CTAS",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 6.911139582843617e-08,
-      "ret_diff": 4.883026294422166e-08
-    },
-    {
-      "ticker": "CME",
-      "ok": true,
-      "common_months": 192,
-      "month_diff": 4.310856960287879e-08,
-      "ret_diff": 6.212970382613037e-08
-    },
-    {
-      "ticker": "CSCO",
-      "ok": false,
-      "common_months": 312,
-      "month_diff": 0.012024890312602343,
-      "ret_diff": 0.01531872183529881
+      "month_diff": 6.985004463722078e-08,
+      "ret_diff": 8.407935681020717e-09
     },
     {
       "ticker": "C",
@@ -780,11 +745,32 @@
       "ret_diff": 3.8969058979709814e-08
     },
     {
-      "ticker": "KO",
+      "ticker": "CINF",
       "ok": true,
-      "common_months": 286,
-      "month_diff": 9.097686981540676e-08,
-      "ret_diff": 1.2457025055923054e-07
+      "common_months": 256,
+      "month_diff": 6.222242776576792e-08,
+      "ret_diff": 5.883061326983352e-08
+    },
+    {
+      "ticker": "CHD",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 4.960514687901707e-08,
+      "ret_diff": 4.6487202087774904e-08
+    },
+    {
+      "ticker": "CTAS",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 6.911139582843617e-08,
+      "ret_diff": 4.883026294422166e-08
+    },
+    {
+      "ticker": "CSCO",
+      "ok": true,
+      "common_months": 312,
+      "month_diff": 5.565970795373687e-08,
+      "ret_diff": 1.4838024808838668e-08
     },
     {
       "ticker": "CLX",
@@ -794,11 +780,18 @@
       "ret_diff": 3.8632167020935526e-08
     },
     {
-      "ticker": "CMS",
+      "ticker": "CFG",
       "ok": true,
-      "common_months": 256,
-      "month_diff": 6.015018527705251e-08,
-      "ret_diff": 3.065671161373018e-08
+      "common_months": 148,
+      "month_diff": 7.070460017466473e-08,
+      "ret_diff": 2.351391481525411e-08
+    },
+    {
+      "ticker": "CME",
+      "ok": true,
+      "common_months": 192,
+      "month_diff": 4.310856960287879e-08,
+      "ret_diff": 6.212970382613037e-08
     },
     {
       "ticker": "COHR",
@@ -808,11 +801,18 @@
       "ret_diff": 6.790874040873973e-08
     },
     {
-      "ticker": "COIN",
+      "ticker": "CMS",
       "ok": true,
-      "common_months": 69,
-      "month_diff": 5.937260294519575e-08,
-      "ret_diff": 1.4671195480708832e-08
+      "common_months": 256,
+      "month_diff": 6.015018527705251e-08,
+      "ret_diff": 3.065671161373018e-08
+    },
+    {
+      "ticker": "KO",
+      "ok": true,
+      "common_months": 286,
+      "month_diff": 9.097686981540676e-08,
+      "ret_diff": 1.2457025055923054e-07
     },
     {
       "ticker": "CTSH",
@@ -822,11 +822,18 @@
       "ret_diff": 1.2868858201287026e-08
     },
     {
-      "ticker": "CFG",
+      "ticker": "COIN",
       "ok": true,
-      "common_months": 148,
-      "month_diff": 7.070460017466473e-08,
-      "ret_diff": 2.351391481525411e-08
+      "common_months": 69,
+      "month_diff": 5.937260294519575e-08,
+      "ret_diff": 1.4671195480708832e-08
+    },
+    {
+      "ticker": "CL",
+      "ok": true,
+      "common_months": 286,
+      "month_diff": 6.012698205992706e-08,
+      "ret_diff": 8.395295547636294e-08
     },
     {
       "ticker": "CEG",
@@ -834,13 +841,6 @@
       "common_months": 59,
       "month_diff": 5.2513474235738045e-08,
       "ret_diff": 9.317910332207191e-09
-    },
-    {
-      "ticker": "COP",
-      "ok": true,
-      "common_months": 266,
-      "month_diff": 4.384276319768787e-08,
-      "ret_diff": 6.815479203226005e-08
     },
     {
       "ticker": "ED",
@@ -857,39 +857,11 @@
       "ret_diff": 0.056397459863088195
     },
     {
-      "ticker": "COO",
+      "ticker": "COP",
       "ok": true,
-      "common_months": 40,
-      "month_diff": 4.6547894982928995e-08,
-      "ret_diff": 1.4003908144211152e-08
-    },
-    {
-      "ticker": "CL",
-      "ok": true,
-      "common_months": 286,
-      "month_diff": 6.012698205992706e-08,
-      "ret_diff": 8.395295547636294e-08
-    },
-    {
-      "ticker": "STZ",
-      "ok": true,
-      "common_months": 280,
-      "month_diff": 7.924342959597652e-08,
-      "ret_diff": 2.510133056965458e-08
-    },
-    {
-      "ticker": "FIX",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 5.907686284611913e-08,
-      "ret_diff": 2.359336925827904e-08
-    },
-    {
-      "ticker": "CPAY",
-      "ok": true,
-      "common_months": 34,
-      "month_diff": 4.684327881143702e-08,
-      "ret_diff": 2.1351789225576567e-08
+      "common_months": 266,
+      "month_diff": 4.384276319768787e-08,
+      "ret_diff": 6.815479203226005e-08
     },
     {
       "ticker": "CPRT",
@@ -899,18 +871,32 @@
       "ret_diff": 1.2892177769785462e-08
     },
     {
-      "ticker": "CSGP",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 4.578094092710927e-08,
-      "ret_diff": 4.066789738299548e-08
+      "ticker": "CTVA",
+      "ok": false,
+      "common_months": 91,
+      "month_diff": 0.8492028664373066,
+      "ret_diff": 0.6769603222638352
     },
     {
-      "ticker": "CRWD",
+      "ticker": "COO",
       "ok": true,
-      "common_months": 91,
-      "month_diff": 1.064421784235936e-05,
-      "ret_diff": 3.3220804329658904e-08
+      "common_months": 40,
+      "month_diff": 4.6547894982928995e-08,
+      "ret_diff": 1.4003908144211152e-08
+    },
+    {
+      "ticker": "FIX",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 5.907686284611913e-08,
+      "ret_diff": 2.359336925827904e-08
+    },
+    {
+      "ticker": "STZ",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 7.924342959597652e-08,
+      "ret_diff": 2.510133056965458e-08
     },
     {
       "ticker": "GLW",
@@ -920,39 +906,25 @@
       "ret_diff": 1.6678331382635747e-08
     },
     {
-      "ticker": "CTVA",
-      "ok": false,
-      "common_months": 91,
-      "month_diff": 0.8492028664373066,
-      "ret_diff": 0.6769603222638352
-    },
-    {
-      "ticker": "CRH",
-      "ok": true,
-      "common_months": 232,
-      "month_diff": 6.990807066564741e-08,
-      "ret_diff": 6.123093809762281e-09
-    },
-    {
       "ticker": "COST",
       "ok": true,
       "common_months": 256,
-      "month_diff": 0.007696368251773,
-      "ret_diff": 0.009636632518751131
+      "month_diff": 5.0164209453029684e-08,
+      "ret_diff": 6.225644177959566e-08
     },
     {
       "ticker": "CCI",
       "ok": true,
       "common_months": 277,
-      "month_diff": 0.0005877655801695969,
-      "ret_diff": 0.0005626665818144749
+      "month_diff": 5.766088162495464e-08,
+      "ret_diff": 4.7025158544933277e-08
     },
     {
-      "ticker": "DDOG",
+      "ticker": "CRWD",
       "ok": true,
-      "common_months": 88,
-      "month_diff": 8.519499683501408e-08,
-      "ret_diff": 5.6362517986130456e-08
+      "common_months": 91,
+      "month_diff": 1.064421784235936e-05,
+      "ret_diff": 3.3220804329658904e-08
     },
     {
       "ticker": "CSX",
@@ -962,6 +934,13 @@
       "ret_diff": 8.418642227780992e-09
     },
     {
+      "ticker": "CPAY",
+      "ok": true,
+      "common_months": 34,
+      "month_diff": 4.684327881143702e-08,
+      "ret_diff": 2.1351789225576567e-08
+    },
+    {
       "ticker": "CMI",
       "ok": true,
       "common_months": 280,
@@ -969,32 +948,11 @@
       "ret_diff": 4.889433091737061e-08
     },
     {
-      "ticker": "DHR",
+      "ticker": "CRH",
       "ok": true,
-      "common_months": 256,
-      "month_diff": 4.6479078363859117e-08,
-      "ret_diff": 2.1482817968987433e-08
-    },
-    {
-      "ticker": "DECK",
-      "ok": true,
-      "common_months": 145,
-      "month_diff": 4.438277656504397e-08,
-      "ret_diff": 7.659586520603057e-09
-    },
-    {
-      "ticker": "CVS",
-      "ok": true,
-      "common_months": 312,
-      "month_diff": 7.818041014573396e-08,
-      "ret_diff": 5.0418373032101726e-08
-    },
-    {
-      "ticker": "DVA",
-      "ok": true,
-      "common_months": 280,
-      "month_diff": 7.578829519516717e-08,
-      "ret_diff": 5.692240478971655e-08
+      "common_months": 232,
+      "month_diff": 6.990807066564741e-08,
+      "ret_diff": 6.123093809762281e-09
     },
     {
       "ticker": "DRI",
@@ -1004,11 +962,46 @@
       "ret_diff": 4.9971403903725786e-08
     },
     {
-      "ticker": "DE",
+      "ticker": "CVS",
+      "ok": true,
+      "common_months": 312,
+      "month_diff": 7.818041014573396e-08,
+      "ret_diff": 5.0418373032101726e-08
+    },
+    {
+      "ticker": "DECK",
+      "ok": true,
+      "common_months": 145,
+      "month_diff": 4.438277656504397e-08,
+      "ret_diff": 7.659586520603057e-09
+    },
+    {
+      "ticker": "DHR",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 4.6479078363859117e-08,
+      "ret_diff": 2.1482817968987433e-08
+    },
+    {
+      "ticker": "DVA",
       "ok": true,
       "common_months": 280,
-      "month_diff": 7.791806466705964e-08,
-      "ret_diff": 8.526967998356838e-08
+      "month_diff": 7.578829519516717e-08,
+      "ret_diff": 5.692240478971655e-08
+    },
+    {
+      "ticker": "CSGP",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 4.578094092710927e-08,
+      "ret_diff": 4.066789738299548e-08
+    },
+    {
+      "ticker": "DDOG",
+      "ok": true,
+      "common_months": 88,
+      "month_diff": 8.519499683501408e-08,
+      "ret_diff": 5.6362517986130456e-08
     },
     {
       "ticker": "DELL",
@@ -1018,6 +1011,13 @@
       "ret_diff": 1.7428547360864854e-07
     },
     {
+      "ticker": "DE",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 7.791806466705964e-08,
+      "ret_diff": 8.526967998356838e-08
+    },
+    {
       "ticker": "DAL",
       "ok": true,
       "common_months": 232,
@@ -1025,25 +1025,11 @@
       "ret_diff": 1.674349459079849e-08
     },
     {
-      "ticker": "DXCM",
-      "ok": true,
-      "common_months": 208,
-      "month_diff": 3.5460634539852265e-08,
-      "ret_diff": 3.0483096047362324e-09
-    },
-    {
       "ticker": "DVN",
       "ok": true,
       "common_months": 235,
       "month_diff": 6.263191187905193e-08,
       "ret_diff": 3.013645111238361e-09
-    },
-    {
-      "ticker": "FANG",
-      "ok": true,
-      "common_months": 162,
-      "month_diff": 5.997676488789239e-08,
-      "ret_diff": 2.6778204764710267e-08
     },
     {
       "ticker": "DG",
@@ -1060,32 +1046,11 @@
       "ret_diff": 8.61268625307332e-08
     },
     {
-      "ticker": "D",
+      "ticker": "DXCM",
       "ok": true,
-      "common_months": 256,
-      "month_diff": 5.6146224447495285e-08,
-      "ret_diff": 8.267724727062387e-09
-    },
-    {
-      "ticker": "DPZ",
-      "ok": true,
-      "common_months": 214,
-      "month_diff": 7.576021909816433e-08,
-      "ret_diff": 3.8741792662833063e-08
-    },
-    {
-      "ticker": "DASH",
-      "ok": true,
-      "common_months": 40,
-      "month_diff": 5.61058065562392e-08,
-      "ret_diff": 1.1274559064133882e-09
-    },
-    {
-      "ticker": "DOV",
-      "ok": true,
-      "common_months": 280,
-      "month_diff": 4.3733515808774825e-08,
-      "ret_diff": 2.3573496932272064e-08
+      "common_months": 208,
+      "month_diff": 3.5460634539852265e-08,
+      "ret_diff": 3.0483096047362324e-09
     },
     {
       "ticker": "DLTR",
@@ -1095,18 +1060,32 @@
       "ret_diff": 3.608612475503037e-08
     },
     {
+      "ticker": "D",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 5.6146224447495285e-08,
+      "ret_diff": 8.267724727062387e-09
+    },
+    {
+      "ticker": "DASH",
+      "ok": true,
+      "common_months": 40,
+      "month_diff": 5.61058065562392e-08,
+      "ret_diff": 1.1274559064133882e-09
+    },
+    {
+      "ticker": "FANG",
+      "ok": true,
+      "common_months": 162,
+      "month_diff": 5.997676488789239e-08,
+      "ret_diff": 2.6778204764710267e-08
+    },
+    {
       "ticker": "DHI",
       "ok": true,
       "common_months": 256,
       "month_diff": 6.076583569658567e-08,
       "ret_diff": 8.767795378616938e-09
-    },
-    {
-      "ticker": "DTE",
-      "ok": true,
-      "common_months": 280,
-      "month_diff": 7.236896171214369e-08,
-      "ret_diff": 1.6528373558699627e-08
     },
     {
       "ticker": "DOW",
@@ -1116,25 +1095,18 @@
       "ret_diff": 6.374991823321352e-08
     },
     {
-      "ticker": "DUK",
+      "ticker": "DOV",
       "ok": true,
-      "common_months": 286,
-      "month_diff": 6.56331273773958e-08,
-      "ret_diff": 2.244138208595814e-08
-    },
-    {
-      "ticker": "ETN",
-      "ok": false,
       "common_months": 280,
-      "month_diff": 0.044090056461235094,
-      "ret_diff": 0.045744305070332336
+      "month_diff": 4.3733515808774825e-08,
+      "ret_diff": 2.3573496932272064e-08
     },
     {
-      "ticker": "DD",
+      "ticker": "DPZ",
       "ok": true,
-      "common_months": 312,
-      "month_diff": 3.172541029883291e-08,
-      "ret_diff": 7.218999575897556e-08
+      "common_months": 214,
+      "month_diff": 7.576021909816433e-08,
+      "ret_diff": 3.8741792662833063e-08
     },
     {
       "ticker": "ECHO",
@@ -1144,32 +1116,32 @@
       "ret_diff": 0.7994747465349876
     },
     {
-      "ticker": "EBAY",
+      "ticker": "DUK",
       "ok": true,
       "common_months": 286,
-      "month_diff": 7.8811339454532e-08,
-      "ret_diff": 1.651303582761443e-08
+      "month_diff": 6.56331273773958e-08,
+      "ret_diff": 2.244138208595814e-08
     },
     {
-      "ticker": "ECL",
+      "ticker": "DTE",
       "ok": true,
       "common_months": 280,
-      "month_diff": 9.397226174989726e-08,
-      "ret_diff": 6.48285602977694e-09
+      "month_diff": 7.236896171214369e-08,
+      "ret_diff": 1.6528373558699627e-08
     },
     {
-      "ticker": "EW",
+      "ticker": "DD",
       "ok": true,
       "common_months": 312,
-      "month_diff": 5.0089447478640636e-08,
-      "ret_diff": 3.221797095775969e-08
+      "month_diff": 3.172541029883291e-08,
+      "ret_diff": 7.218999575897556e-08
     },
     {
-      "ticker": "EIX",
+      "ticker": "ETN",
       "ok": true,
       "common_months": 280,
-      "month_diff": 8.079203794864043e-08,
-      "ret_diff": 9.678639001364786e-09
+      "month_diff": 3.981205798364584e-08,
+      "ret_diff": 5.842187555948897e-08
     },
     {
       "ticker": "ELV",
@@ -1179,11 +1151,53 @@
       "ret_diff": 1.2665424264923786e-10
     },
     {
-      "ticker": "EMR",
+      "ticker": "ECL",
       "ok": true,
       "common_months": 280,
-      "month_diff": 9.57885095687061e-08,
-      "ret_diff": 3.889498967346583e-08
+      "month_diff": 9.397226174989726e-08,
+      "ret_diff": 6.48285602977694e-09
+    },
+    {
+      "ticker": "EBAY",
+      "ok": true,
+      "common_months": 286,
+      "month_diff": 7.8811339454532e-08,
+      "ret_diff": 1.651303582761443e-08
+    },
+    {
+      "ticker": "EME",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 5.3139480038488784e-08,
+      "ret_diff": 5.4224193357654826e-08
+    },
+    {
+      "ticker": "EIX",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 8.079203794864043e-08,
+      "ret_diff": 9.678639001364786e-09
+    },
+    {
+      "ticker": "ETR",
+      "ok": true,
+      "common_months": 286,
+      "month_diff": 4.789588825548918e-08,
+      "ret_diff": 1.597623766613765e-08
+    },
+    {
+      "ticker": "EW",
+      "ok": true,
+      "common_months": 312,
+      "month_diff": 5.0089447478640636e-08,
+      "ret_diff": 3.221797095775969e-08
+    },
+    {
+      "ticker": "EFX",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 6.477900860168972e-08,
+      "ret_diff": 3.9008822949604394e-08
     },
     {
       "ticker": "EQT",
@@ -1200,53 +1214,11 @@
       "ret_diff": 1.424393514248834e-08
     },
     {
-      "ticker": "ETR",
-      "ok": true,
-      "common_months": 286,
-      "month_diff": 4.789588825548918e-08,
-      "ret_diff": 1.597623766613765e-08
-    },
-    {
-      "ticker": "EME",
-      "ok": true,
-      "common_months": 280,
-      "month_diff": 5.3139480038488784e-08,
-      "ret_diff": 5.4224193357654826e-08
-    },
-    {
       "ticker": "EOG",
       "ok": true,
       "common_months": 280,
       "month_diff": 8.190921962913933e-08,
       "ret_diff": 2.3170953156181895e-08
-    },
-    {
-      "ticker": "EFX",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 6.477900860168972e-08,
-      "ret_diff": 3.9008822949604394e-08
-    },
-    {
-      "ticker": "EG",
-      "ok": true,
-      "common_months": 42,
-      "month_diff": 5.171976313889104e-08,
-      "ret_diff": 2.2035179902957225e-08
-    },
-    {
-      "ticker": "ESS",
-      "ok": true,
-      "common_months": 280,
-      "month_diff": 0.007552059275435119,
-      "ret_diff": 0.00802501611755524
-    },
-    {
-      "ticker": "EVRG",
-      "ok": true,
-      "common_months": 49,
-      "month_diff": 7.750191910460558e-08,
-      "ret_diff": 4.383257645734773e-08
     },
     {
       "ticker": "ERIE",
@@ -1256,11 +1228,18 @@
       "ret_diff": 2.20613776136247e-08
     },
     {
-      "ticker": "EXC",
+      "ticker": "EVRG",
       "ok": true,
-      "common_months": 88,
-      "month_diff": 5.737507269287789e-08,
-      "ret_diff": 2.469400017801604e-08
+      "common_months": 49,
+      "month_diff": 7.750191910460558e-08,
+      "ret_diff": 4.383257645734773e-08
+    },
+    {
+      "ticker": "ESS",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 8.928041594913338e-08,
+      "ret_diff": 5.2668748473649885e-08
     },
     {
       "ticker": "EL",
@@ -1270,11 +1249,11 @@
       "ret_diff": 1.068616839461356e-08
     },
     {
-      "ticker": "ES",
+      "ticker": "EXC",
       "ok": true,
-      "common_months": 207,
-      "month_diff": 6.871510471739839e-08,
-      "ret_diff": 5.6345376142630244e-08
+      "common_months": 88,
+      "month_diff": 5.737507269287789e-08,
+      "ret_diff": 2.469400017801604e-08
     },
     {
       "ticker": "EXE",
@@ -1284,11 +1263,53 @@
       "ret_diff": 4.109325324463953e-09
     },
     {
+      "ticker": "EG",
+      "ok": true,
+      "common_months": 42,
+      "month_diff": 5.171976313889104e-08,
+      "ret_diff": 2.2035179902957225e-08
+    },
+    {
+      "ticker": "EXR",
+      "ok": true,
+      "common_months": 237,
+      "month_diff": 1.0375519554628454e-07,
+      "ret_diff": 3.503972023644053e-08
+    },
+    {
+      "ticker": "ES",
+      "ok": true,
+      "common_months": 207,
+      "month_diff": 6.871510471739839e-08,
+      "ret_diff": 5.6345376142630244e-08
+    },
+    {
+      "ticker": "EMR",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 9.57885095687061e-08,
+      "ret_diff": 3.889498967346583e-08
+    },
+    {
       "ticker": "EXPD",
       "ok": true,
       "common_months": 256,
       "month_diff": 6.29098186877286e-08,
       "ret_diff": 3.496522738011265e-08
+    },
+    {
+      "ticker": "FDS",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 1.0163092301063159e-07,
+      "ret_diff": 4.7354479448813436e-08
+    },
+    {
+      "ticker": "XOM",
+      "ok": true,
+      "common_months": 286,
+      "month_diff": 4.676088416477597e-08,
+      "ret_diff": 9.714735682564424e-09
     },
     {
       "ticker": "EXPE",
@@ -1305,53 +1326,18 @@
       "ret_diff": 5.2503730030295515e-08
     },
     {
-      "ticker": "FICO",
-      "ok": true,
-      "common_months": 195,
-      "month_diff": 4.9537601798377295e-08,
-      "ret_diff": 1.115982639632307e-09
-    },
-    {
-      "ticker": "XOM",
-      "ok": true,
-      "common_months": 286,
-      "month_diff": 4.676088416477597e-08,
-      "ret_diff": 9.714735682564424e-09
-    },
-    {
-      "ticker": "FDS",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 1.0163092301063159e-07,
-      "ret_diff": 4.7354479448813436e-08
-    },
-    {
-      "ticker": "FAST",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 5.2730097399589226e-08,
-      "ret_diff": 1.236494662215648e-08
-    },
-    {
-      "ticker": "EXR",
-      "ok": true,
-      "common_months": 237,
-      "month_diff": 1.0375519554628454e-07,
-      "ret_diff": 3.503972023644053e-08
-    },
-    {
-      "ticker": "FDX",
-      "ok": false,
-      "common_months": 286,
-      "month_diff": 0.18327707757911382,
-      "ret_diff": 0.25792820505051806
-    },
-    {
       "ticker": "FERG",
       "ok": true,
       "common_months": 70,
       "month_diff": 5.4567020790763365e-08,
       "ret_diff": 4.6893172900297486e-08
+    },
+    {
+      "ticker": "FICO",
+      "ok": true,
+      "common_months": 195,
+      "month_diff": 4.9537601798377295e-08,
+      "ret_diff": 1.115982639632307e-09
     },
     {
       "ticker": "FRT",
@@ -1361,6 +1347,13 @@
       "ret_diff": 1.8546670421670797e-08
     },
     {
+      "ticker": "FDX",
+      "ok": false,
+      "common_months": 286,
+      "month_diff": 0.18327707757911382,
+      "ret_diff": 0.25792820505051806
+    },
+    {
       "ticker": "FITB",
       "ok": true,
       "common_months": 256,
@@ -1368,11 +1361,11 @@
       "ret_diff": 2.4460149461447145e-08
     },
     {
-      "ticker": "FSLR",
+      "ticker": "FAST",
       "ok": true,
-      "common_months": 208,
-      "month_diff": 5.56618823255306e-08,
-      "ret_diff": 2.6024932764379116e-08
+      "common_months": 256,
+      "month_diff": 5.2730097399589226e-08,
+      "ret_diff": 1.236494662215648e-08
     },
     {
       "ticker": "FIS",
@@ -1382,13 +1375,6 @@
       "ret_diff": 1.5675306386242482e-08
     },
     {
-      "ticker": "FISV",
-      "ok": true,
-      "common_months": 284,
-      "month_diff": 5.06218490459176e-08,
-      "ret_diff": 8.573286747193265e-09
-    },
-    {
       "ticker": "FE",
       "ok": true,
       "common_months": 256,
@@ -1396,11 +1382,25 @@
       "ret_diff": 3.800703152201379e-08
     },
     {
-      "ticker": "FTNT",
+      "ticker": "FSLR",
       "ok": true,
-      "common_months": 206,
-      "month_diff": 6.186654744055886e-08,
-      "ret_diff": 1.0547669848648411e-07
+      "common_months": 208,
+      "month_diff": 5.56618823255306e-08,
+      "ret_diff": 2.6024932764379116e-08
+    },
+    {
+      "ticker": "FISV",
+      "ok": true,
+      "common_months": 284,
+      "month_diff": 5.06218490459176e-08,
+      "ret_diff": 8.573286747193265e-09
+    },
+    {
+      "ticker": "FTV",
+      "ok": true,
+      "common_months": 126,
+      "month_diff": 6.421838771863975e-08,
+      "ret_diff": 8.657752159635379e-08
     },
     {
       "ticker": "FLEX",
@@ -1408,6 +1408,13 @@
       "common_months": 256,
       "month_diff": 8.175352617101339e-08,
       "ret_diff": 8.539393148154772e-08
+    },
+    {
+      "ticker": "FTNT",
+      "ok": true,
+      "common_months": 206,
+      "month_diff": 6.186654744055886e-08,
+      "ret_diff": 1.0547669848648411e-07
     },
     {
       "ticker": "F",
@@ -1424,11 +1431,11 @@
       "ret_diff": 4.575443413035174e-08
     },
     {
-      "ticker": "FTV",
+      "ticker": "BEN",
       "ok": true,
-      "common_months": 126,
-      "month_diff": 6.421838771863975e-08,
-      "ret_diff": 8.657752159635379e-08
+      "common_months": 256,
+      "month_diff": 7.41531887005209e-08,
+      "ret_diff": 2.7938563240681447e-08
     },
     {
       "ticker": "FOX",
@@ -1438,6 +1445,13 @@
       "ret_diff": 6.8676956344049245e-09
     },
     {
+      "ticker": "GEHC",
+      "ok": true,
+      "common_months": 48,
+      "month_diff": 1.0103334235900263e-07,
+      "ret_diff": 4.204101067273314e-08
+    },
+    {
       "ticker": "FCX",
       "ok": true,
       "common_months": 280,
@@ -1445,18 +1459,11 @@
       "ret_diff": 6.210876257739528e-10
     },
     {
-      "ticker": "BEN",
+      "ticker": "GE",
       "ok": true,
-      "common_months": 256,
-      "month_diff": 7.41531887005209e-08,
-      "ret_diff": 2.7938563240681447e-08
-    },
-    {
-      "ticker": "GEV",
-      "ok": true,
-      "common_months": 33,
-      "month_diff": 7.946579727580172e-08,
-      "ret_diff": 3.868979070453804e-08
+      "common_months": 286,
+      "month_diff": 8.490205893885161e-08,
+      "ret_diff": 4.327606251131044e-08
     },
     {
       "ticker": "GRMN",
@@ -1464,13 +1471,6 @@
       "common_months": 61,
       "month_diff": 9.212869866992435e-08,
       "ret_diff": 3.048930352633761e-08
-    },
-    {
-      "ticker": "GEHC",
-      "ok": true,
-      "common_months": 48,
-      "month_diff": 1.0103334235900263e-07,
-      "ret_diff": 4.204101067273314e-08
     },
     {
       "ticker": "IT",
@@ -1487,11 +1487,11 @@
       "ret_diff": 5.08508577468092e-08
     },
     {
-      "ticker": "GE",
+      "ticker": "GNRC",
       "ok": true,
-      "common_months": 286,
-      "month_diff": 8.490205893885161e-08,
-      "ret_diff": 4.327606251131044e-08
+      "common_months": 192,
+      "month_diff": 4.5866396902738416e-08,
+      "ret_diff": 7.433795357059125e-08
     },
     {
       "ticker": "GM",
@@ -1501,46 +1501,11 @@
       "ret_diff": 1.4871276654560006e-08
     },
     {
-      "ticker": "GNRC",
-      "ok": true,
-      "common_months": 192,
-      "month_diff": 4.5866396902738416e-08,
-      "ret_diff": 7.433795357059125e-08
-    },
-    {
-      "ticker": "GPC",
-      "ok": true,
-      "common_months": 280,
-      "month_diff": 7.097082277418565e-08,
-      "ret_diff": 3.733160780505784e-08
-    },
-    {
       "ticker": "GD",
       "ok": true,
       "common_months": 286,
       "month_diff": 6.77444360608348e-08,
       "ret_diff": 4.466973835270949e-08
-    },
-    {
-      "ticker": "GILD",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 8.607379187175468e-08,
-      "ret_diff": 7.430820336828958e-08
-    },
-    {
-      "ticker": "GIS",
-      "ok": true,
-      "common_months": 280,
-      "month_diff": 6.437273269987998e-08,
-      "ret_diff": 1.6407300074128273e-08
-    },
-    {
-      "ticker": "GDDY",
-      "ok": true,
-      "common_months": 141,
-      "month_diff": 6.538874774975056e-08,
-      "ret_diff": 2.1110382331102073e-09
     },
     {
       "ticker": "GPN",
@@ -1550,6 +1515,20 @@
       "ret_diff": 2.3878630406315438e-08
     },
     {
+      "ticker": "GILD",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 8.607379187175468e-08,
+      "ret_diff": 7.430820336828958e-08
+    },
+    {
+      "ticker": "GEV",
+      "ok": true,
+      "common_months": 33,
+      "month_diff": 7.946579727580172e-08,
+      "ret_diff": 3.868979070453804e-08
+    },
+    {
       "ticker": "GL",
       "ok": true,
       "common_months": 89,
@@ -1557,18 +1536,18 @@
       "ret_diff": 4.758420324435519e-10
     },
     {
-      "ticker": "HCA",
+      "ticker": "GDDY",
       "ok": true,
-      "common_months": 190,
-      "month_diff": 5.388982970977452e-08,
-      "ret_diff": 2.1472808420242018e-08
+      "common_months": 141,
+      "month_diff": 6.538874774975056e-08,
+      "ret_diff": 2.1110382331102073e-09
     },
     {
-      "ticker": "HAS",
+      "ticker": "GPC",
       "ok": true,
-      "common_months": 240,
-      "month_diff": 7.999496753896551e-08,
-      "ret_diff": 1.1164967395060899e-08
+      "common_months": 280,
+      "month_diff": 7.097082277418565e-08,
+      "ret_diff": 3.733160780505784e-08
     },
     {
       "ticker": "GS",
@@ -1578,11 +1557,18 @@
       "ret_diff": 0.0
     },
     {
-      "ticker": "HAL",
+      "ticker": "GIS",
       "ok": true,
-      "common_months": 286,
-      "month_diff": 6.905472260676504e-08,
-      "ret_diff": 2.3429055140411492e-08
+      "common_months": 280,
+      "month_diff": 6.437273269987998e-08,
+      "ret_diff": 1.6407300074128273e-08
+    },
+    {
+      "ticker": "HCA",
+      "ok": true,
+      "common_months": 190,
+      "month_diff": 5.388982970977452e-08,
+      "ret_diff": 2.1472808420242018e-08
     },
     {
       "ticker": "HIG",
@@ -1592,32 +1578,25 @@
       "ret_diff": 5.62496271783175e-10
     },
     {
+      "ticker": "HAS",
+      "ok": true,
+      "common_months": 240,
+      "month_diff": 7.999496753896551e-08,
+      "ret_diff": 1.1164967395060899e-08
+    },
+    {
+      "ticker": "HAL",
+      "ok": true,
+      "common_months": 286,
+      "month_diff": 6.905472260676504e-08,
+      "ret_diff": 2.3429055140411492e-08
+    },
+    {
       "ticker": "HSIC",
       "ok": true,
       "common_months": 256,
       "month_diff": 7.495463760776033e-08,
       "ret_diff": 8.895093550620459e-09
-    },
-    {
-      "ticker": "DOC",
-      "ok": true,
-      "common_months": 162,
-      "month_diff": 6.714923572737064e-08,
-      "ret_diff": 1.2540271043803841e-09
-    },
-    {
-      "ticker": "HPE",
-      "ok": true,
-      "common_months": 134,
-      "month_diff": 5.312944129087782e-08,
-      "ret_diff": 1.5934230823688722e-08
-    },
-    {
-      "ticker": "HLT",
-      "ok": true,
-      "common_months": 157,
-      "month_diff": 7.114799926988269e-08,
-      "ret_diff": 1.6998476848328892e-08
     },
     {
       "ticker": "HSY",
@@ -1634,18 +1613,25 @@
       "ret_diff": 0.05490493005805197
     },
     {
-      "ticker": "HST",
-      "ok": true,
-      "common_months": 74,
-      "month_diff": 6.571145427791691e-08,
-      "ret_diff": 5.915851164495223e-08
-    },
-    {
       "ticker": "HD",
       "ok": true,
       "common_months": 286,
       "month_diff": 8.26299952905174e-08,
       "ret_diff": 1.7320083811611653e-08
+    },
+    {
+      "ticker": "HPE",
+      "ok": true,
+      "common_months": 134,
+      "month_diff": 5.312944129087782e-08,
+      "ret_diff": 1.5934230823688722e-08
+    },
+    {
+      "ticker": "HST",
+      "ok": true,
+      "common_months": 74,
+      "month_diff": 6.571145427791691e-08,
+      "ret_diff": 5.915851164495223e-08
     },
     {
       "ticker": "HWM",
@@ -1655,13 +1641,6 @@
       "ret_diff": 4.3961423168425995e-08
     },
     {
-      "ticker": "HUBB",
-      "ok": true,
-      "common_months": 133,
-      "month_diff": 5.99422622649115e-08,
-      "ret_diff": 2.245103658538028e-09
-    },
-    {
       "ticker": "HRL",
       "ok": true,
       "common_months": 280,
@@ -1669,11 +1648,25 @@
       "ret_diff": 2.0510219855829348e-08
     },
     {
-      "ticker": "HPQ",
+      "ticker": "HLT",
       "ok": true,
-      "common_months": 286,
-      "month_diff": 8.352504732300758e-08,
-      "ret_diff": 6.374499350592089e-08
+      "common_months": 157,
+      "month_diff": 7.114799926988269e-08,
+      "ret_diff": 1.6998476848328892e-08
+    },
+    {
+      "ticker": "HUBB",
+      "ok": true,
+      "common_months": 133,
+      "month_diff": 5.99422622649115e-08,
+      "ret_diff": 2.245103658538028e-09
+    },
+    {
+      "ticker": "DOC",
+      "ok": true,
+      "common_months": 162,
+      "month_diff": 6.714923572737064e-08,
+      "ret_diff": 1.2540271043803841e-09
     },
     {
       "ticker": "HII",
@@ -1681,20 +1674,6 @@
       "common_months": 189,
       "month_diff": 5.247256806839573e-08,
       "ret_diff": 2.3002786897485805e-08
-    },
-    {
-      "ticker": "HUM",
-      "ok": true,
-      "common_months": 280,
-      "month_diff": 7.259542900150961e-08,
-      "ret_diff": 4.1355275426369076e-08
-    },
-    {
-      "ticker": "IBM",
-      "ok": true,
-      "common_months": 312,
-      "month_diff": 7.92386813941448e-08,
-      "ret_diff": 1.9223838521043035e-08
     },
     {
       "ticker": "IEX",
@@ -1718,13 +1697,6 @@
       "ret_diff": 6.36791386288138e-09
     },
     {
-      "ticker": "ITW",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 8.865386424972144e-08,
-      "ret_diff": 2.4114261476526622e-08
-    },
-    {
       "ticker": "INCY",
       "ok": true,
       "common_months": 256,
@@ -1732,18 +1704,11 @@
       "ret_diff": 4.751013493731193e-08
     },
     {
-      "ticker": "IBKR",
+      "ticker": "HUM",
       "ok": true,
-      "common_months": 236,
-      "month_diff": 6.747649672345091e-08,
-      "ret_diff": 7.793988920923312e-08
-    },
-    {
-      "ticker": "ICE",
-      "ok": true,
-      "common_months": 232,
-      "month_diff": 6.027211441050895e-08,
-      "ret_diff": 7.947866853541541e-08
+      "common_months": 280,
+      "month_diff": 7.259542900150961e-08,
+      "ret_diff": 4.1355275426369076e-08
     },
     {
       "ticker": "IR",
@@ -1753,11 +1718,11 @@
       "ret_diff": 2.871443549601338e-08
     },
     {
-      "ticker": "INTC",
-      "ok": false,
-      "common_months": 286,
-      "month_diff": 0.04847975215222167,
-      "ret_diff": 0.07777785667105186
+      "ticker": "ITW",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 8.865386424972144e-08,
+      "ret_diff": 2.4114261476526622e-08
     },
     {
       "ticker": "PODD",
@@ -1767,32 +1732,25 @@
       "ret_diff": 3.342141274842447e-08
     },
     {
-      "ticker": "IFF",
+      "ticker": "IBM",
       "ok": true,
-      "common_months": 280,
-      "month_diff": 9.0567365607086e-08,
-      "ret_diff": 3.386801106231019e-08
+      "common_months": 312,
+      "month_diff": 7.92386813941448e-08,
+      "ret_diff": 1.9223838521043035e-08
     },
     {
-      "ticker": "INTU",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 7.257066569898996e-08,
-      "ret_diff": 5.9226880066987064e-09
-    },
-    {
-      "ticker": "IP",
+      "ticker": "HPQ",
       "ok": true,
       "common_months": 286,
-      "month_diff": 9.097817232905925e-08,
-      "ret_diff": 6.761153747980586e-09
+      "month_diff": 8.352504732300758e-08,
+      "ret_diff": 6.374499350592089e-08
     },
     {
-      "ticker": "INVH",
+      "ticker": "INTC",
       "ok": true,
-      "common_months": 119,
-      "month_diff": 4.8160122889662205e-08,
-      "ret_diff": 5.188944518508265e-08
+      "common_months": 286,
+      "month_diff": 5.725768870146197e-08,
+      "ret_diff": 7.889327413579394e-08
     },
     {
       "ticker": "ISRG",
@@ -1802,11 +1760,32 @@
       "ret_diff": 4.5591275199541315e-09
     },
     {
-      "ticker": "IQV",
+      "ticker": "INTU",
       "ok": true,
-      "common_months": 110,
-      "month_diff": 7.786643441143326e-08,
-      "ret_diff": 6.233290483770304e-08
+      "common_months": 256,
+      "month_diff": 7.257066569898996e-08,
+      "ret_diff": 5.9226880066987064e-09
+    },
+    {
+      "ticker": "IBKR",
+      "ok": true,
+      "common_months": 236,
+      "month_diff": 6.747649672345091e-08,
+      "ret_diff": 7.793988920923312e-08
+    },
+    {
+      "ticker": "IFF",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 9.0567365607086e-08,
+      "ret_diff": 3.386801106231019e-08
+    },
+    {
+      "ticker": "ICE",
+      "ok": true,
+      "common_months": 232,
+      "month_diff": 6.027211441050895e-08,
+      "ret_diff": 7.947866853541541e-08
     },
     {
       "ticker": "IVZ",
@@ -1816,6 +1795,20 @@
       "ret_diff": 4.256284658055165e-09
     },
     {
+      "ticker": "INVH",
+      "ok": true,
+      "common_months": 119,
+      "month_diff": 4.8160122889662205e-08,
+      "ret_diff": 5.188944518508265e-08
+    },
+    {
+      "ticker": "IP",
+      "ok": true,
+      "common_months": 286,
+      "month_diff": 9.097817232905925e-08,
+      "ret_diff": 6.761153747980586e-09
+    },
+    {
       "ticker": "IRM",
       "ok": true,
       "common_months": 280,
@@ -1823,11 +1816,11 @@
       "ret_diff": 5.39768925111872e-08
     },
     {
-      "ticker": "JKHY",
+      "ticker": "IQV",
       "ok": true,
-      "common_months": 280,
-      "month_diff": 9.334315165254736e-08,
-      "ret_diff": 4.9035871585445534e-08
+      "common_months": 110,
+      "month_diff": 7.786643441143326e-08,
+      "ret_diff": 6.233290483770304e-08
     },
     {
       "ticker": "JBL",
@@ -1837,11 +1830,25 @@
       "ret_diff": 3.2813671335674144e-08
     },
     {
+      "ticker": "J",
+      "ok": true,
+      "common_months": 85,
+      "month_diff": 9.322777749787292e-08,
+      "ret_diff": 5.350161269568332e-08
+    },
+    {
       "ticker": "JBHT",
       "ok": true,
       "common_months": 312,
       "month_diff": 4.4530042653256885e-08,
       "ret_diff": 4.363343020230559e-10
+    },
+    {
+      "ticker": "JKHY",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 9.334315165254736e-08,
+      "ret_diff": 4.9035871585445534e-08
     },
     {
       "ticker": "JNJ",
@@ -1858,32 +1865,11 @@
       "ret_diff": 5.372743849818562e-08
     },
     {
-      "ticker": "J",
-      "ok": true,
-      "common_months": 85,
-      "month_diff": 9.322777749787292e-08,
-      "ret_diff": 5.350161269568332e-08
-    },
-    {
       "ticker": "JPM",
       "ok": true,
       "common_months": 286,
       "month_diff": 8.691939601401799e-08,
       "ret_diff": 7.489356024237281e-09
-    },
-    {
-      "ticker": "KEY",
-      "ok": true,
-      "common_months": 280,
-      "month_diff": 7.240288635301795e-08,
-      "ret_diff": 9.670845901865732e-09
-    },
-    {
-      "ticker": "JCI",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 8.688032004933177e-08,
-      "ret_diff": 5.6065696529827846e-08
     },
     {
       "ticker": "KEYS",
@@ -1893,6 +1879,13 @@
       "ret_diff": 3.0882598478498835e-08
     },
     {
+      "ticker": "KEY",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 7.240288635301795e-08,
+      "ret_diff": 9.670845901865732e-09
+    },
+    {
       "ticker": "KMI",
       "ok": true,
       "common_months": 191,
@@ -1900,11 +1893,11 @@
       "ret_diff": 3.440142748445396e-08
     },
     {
-      "ticker": "KIM",
+      "ticker": "JCI",
       "ok": true,
-      "common_months": 280,
-      "month_diff": 6.611942904299895e-08,
-      "ret_diff": 7.325370154909194e-08
+      "common_months": 256,
+      "month_diff": 8.688032004933177e-08,
+      "ret_diff": 5.6065696529827846e-08
     },
     {
       "ticker": "KMB",
@@ -1914,11 +1907,11 @@
       "ret_diff": 2.16841431477377e-08
     },
     {
-      "ticker": "KKR",
+      "ticker": "KIM",
       "ok": true,
-      "common_months": 192,
-      "month_diff": 5.567082539403856e-08,
-      "ret_diff": 4.790451002545382e-08
+      "common_months": 280,
+      "month_diff": 6.611942904299895e-08,
+      "ret_diff": 7.325370154909194e-08
     },
     {
       "ticker": "KLAC",
@@ -1935,11 +1928,25 @@
       "ret_diff": 1.258456827635257e-08
     },
     {
+      "ticker": "KKR",
+      "ok": true,
+      "common_months": 192,
+      "month_diff": 5.567082539403856e-08,
+      "ret_diff": 4.790451002545382e-08
+    },
+    {
       "ticker": "LHX",
       "ok": true,
       "common_months": 90,
       "month_diff": 6.401906305075755e-08,
       "ret_diff": 4.3239228753044756e-08
+    },
+    {
+      "ticker": "LH",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 1.0330713462458618e-07,
+      "ret_diff": 8.333804690785485e-08
     },
     {
       "ticker": "LVS",
@@ -1956,18 +1963,11 @@
       "ret_diff": 5.96864050406154e-08
     },
     {
-      "ticker": "LRCX",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 9.757471208793334e-08,
-      "ret_diff": 3.6899050703809166e-08
-    },
-    {
-      "ticker": "LH",
+      "ticker": "LII",
       "ok": true,
       "common_months": 280,
-      "month_diff": 1.0330713462458618e-07,
-      "ret_diff": 8.333804690785485e-08
+      "month_diff": 6.423113230180633e-08,
+      "ret_diff": 1.0666167726824938e-08
     },
     {
       "ticker": "KR",
@@ -1984,81 +1984,18 @@
       "ret_diff": 2.5657908575560384e-08
     },
     {
-      "ticker": "LII",
+      "ticker": "LRCX",
       "ok": true,
-      "common_months": 280,
-      "month_diff": 6.423113230180633e-08,
-      "ret_diff": 1.0666167726824938e-08
+      "common_months": 256,
+      "month_diff": 9.757471208793334e-08,
+      "ret_diff": 3.6899050703809166e-08
     },
     {
       "ticker": "LLY",
       "ok": true,
       "common_months": 256,
-      "month_diff": 0.003205931272332041,
-      "ret_diff": 0.0041593475882664155
-    },
-    {
-      "ticker": "LIN",
-      "ok": true,
-      "common_months": 99,
-      "month_diff": 1.0049536935952119e-07,
-      "ret_diff": 1.0505415271033769e-07
-    },
-    {
-      "ticker": "LYV",
-      "ok": true,
-      "common_months": 208,
-      "month_diff": 5.330896613031655e-08,
-      "ret_diff": 3.4265351001039335e-08
-    },
-    {
-      "ticker": "LITE",
-      "ok": true,
-      "common_months": 137,
-      "month_diff": 5.2349057755307626e-08,
-      "ret_diff": 4.472558656765102e-08
-    },
-    {
-      "ticker": "L",
-      "ok": true,
-      "common_months": 312,
-      "month_diff": 4.106207862619726e-08,
-      "ret_diff": 1.8175387195284998e-08
-    },
-    {
-      "ticker": "LULU",
-      "ok": true,
-      "common_months": 208,
-      "month_diff": 5.578924600069257e-08,
-      "ret_diff": 2.5404817138863223e-09
-    },
-    {
-      "ticker": "LOW",
-      "ok": true,
-      "common_months": 280,
-      "month_diff": 8.107247495559022e-08,
-      "ret_diff": 1.0615376244693664e-08
-    },
-    {
-      "ticker": "MTB",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 5.967190852551596e-08,
-      "ret_diff": 3.662257652692347e-08
-    },
-    {
-      "ticker": "MPC",
-      "ok": true,
-      "common_months": 186,
-      "month_diff": 7.868020768242445e-08,
-      "ret_diff": 1.434233483088576e-07
-    },
-    {
-      "ticker": "LYB",
-      "ok": true,
-      "common_months": 192,
-      "month_diff": 5.3590577531181793e-08,
-      "ret_diff": 4.6389440955252326e-08
+      "month_diff": 8.028827291894913e-08,
+      "ret_diff": 3.008694871020623e-08
     },
     {
       "ticker": "LMT",
@@ -2068,11 +2005,74 @@
       "ret_diff": 5.567704319808797e-08
     },
     {
+      "ticker": "LULU",
+      "ok": true,
+      "common_months": 208,
+      "month_diff": 5.578924600069257e-08,
+      "ret_diff": 2.5404817138863223e-09
+    },
+    {
+      "ticker": "L",
+      "ok": true,
+      "common_months": 312,
+      "month_diff": 4.106207862619726e-08,
+      "ret_diff": 1.8175387195284998e-08
+    },
+    {
+      "ticker": "LIN",
+      "ok": true,
+      "common_months": 99,
+      "month_diff": 1.0049536935952119e-07,
+      "ret_diff": 1.0505415271033769e-07
+    },
+    {
+      "ticker": "LITE",
+      "ok": true,
+      "common_months": 137,
+      "month_diff": 5.2349057755307626e-08,
+      "ret_diff": 4.472558656765102e-08
+    },
+    {
+      "ticker": "LYV",
+      "ok": true,
+      "common_months": 208,
+      "month_diff": 5.330896613031655e-08,
+      "ret_diff": 3.4265351001039335e-08
+    },
+    {
+      "ticker": "LOW",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 8.107247495559022e-08,
+      "ret_diff": 1.0615376244693664e-08
+    },
+    {
+      "ticker": "LYB",
+      "ok": true,
+      "common_months": 192,
+      "month_diff": 5.3590577531181793e-08,
+      "ret_diff": 4.6389440955252326e-08
+    },
+    {
+      "ticker": "MTB",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 5.967190852551596e-08,
+      "ret_diff": 3.662257652692347e-08
+    },
+    {
       "ticker": "MAR",
       "ok": true,
       "common_months": 158,
       "month_diff": 7.680499147788566e-08,
       "ret_diff": 6.681288944321295e-08
+    },
+    {
+      "ticker": "MPC",
+      "ok": true,
+      "common_months": 186,
+      "month_diff": 7.868020768242445e-08,
+      "ret_diff": 1.434233483088576e-07
     },
     {
       "ticker": "MLM",
@@ -2082,25 +2082,18 @@
       "ret_diff": 2.5550338844659848e-08
     },
     {
+      "ticker": "MCD",
+      "ok": true,
+      "common_months": 285,
+      "month_diff": 7.242584421085496e-08,
+      "ret_diff": 9.115118104752185e-09
+    },
+    {
       "ticker": "MAS",
       "ok": true,
       "common_months": 280,
       "month_diff": 1.0160560304228738e-07,
       "ret_diff": 2.86066428323295e-08
-    },
-    {
-      "ticker": "MA",
-      "ok": true,
-      "common_months": 238,
-      "month_diff": 0.009777434871297785,
-      "ret_diff": 0.01136838218794356
-    },
-    {
-      "ticker": "MRVL",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 1.1299174507151122e-07,
-      "ret_diff": 1.0807674089008401e-08
     },
     {
       "ticker": "MKC",
@@ -2110,18 +2103,18 @@
       "ret_diff": 1.3263944054209276e-08
     },
     {
-      "ticker": "MCD",
+      "ticker": "MDT",
       "ok": true,
-      "common_months": 285,
-      "month_diff": 0.002047289620017878,
-      "ret_diff": 0.0018649910484782595
+      "common_months": 144,
+      "month_diff": 8.053840883093244e-08,
+      "ret_diff": 5.3494508378548744e-08
     },
     {
-      "ticker": "META",
+      "ticker": "MRVL",
       "ok": true,
-      "common_months": 55,
-      "month_diff": 7.755977082801735e-08,
-      "ret_diff": 7.708559857100283e-08
+      "common_months": 256,
+      "month_diff": 1.1299174507151122e-07,
+      "ret_diff": 1.0807674089008401e-08
     },
     {
       "ticker": "MCK",
@@ -2131,11 +2124,39 @@
       "ret_diff": 5.507785338920712e-09
     },
     {
-      "ticker": "MDT",
+      "ticker": "META",
       "ok": true,
-      "common_months": 144,
-      "month_diff": 8.053840883093244e-08,
-      "ret_diff": 5.3494508378548744e-08
+      "common_months": 55,
+      "month_diff": 7.755977082801735e-08,
+      "ret_diff": 7.708559857100283e-08
+    },
+    {
+      "ticker": "MRK",
+      "ok": true,
+      "common_months": 286,
+      "month_diff": 5.315258300164771e-08,
+      "ret_diff": 1.4116179336554069e-09
+    },
+    {
+      "ticker": "MGM",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 9.145737656091057e-08,
+      "ret_diff": 8.322589373221945e-08
+    },
+    {
+      "ticker": "MA",
+      "ok": true,
+      "common_months": 238,
+      "month_diff": 7.992956385649563e-08,
+      "ret_diff": 3.148918659157118e-08
+    },
+    {
+      "ticker": "MU",
+      "ok": true,
+      "common_months": 192,
+      "month_diff": 9.749944318571124e-08,
+      "ret_diff": 4.75939958555216e-08
     },
     {
       "ticker": "MET",
@@ -2143,13 +2164,6 @@
       "common_months": 286,
       "month_diff": 7.69642332087983e-08,
       "ret_diff": 3.746426724404728e-09
-    },
-    {
-      "ticker": "MRK",
-      "ok": true,
-      "common_months": 286,
-      "month_diff": 0.01062183900730429,
-      "ret_diff": 0.01434542895129276
     },
     {
       "ticker": "MTD",
@@ -2166,27 +2180,6 @@
       "ret_diff": 3.344710508557114e-09
     },
     {
-      "ticker": "MU",
-      "ok": true,
-      "common_months": 192,
-      "month_diff": 9.749944318571124e-08,
-      "ret_diff": 4.75939958555216e-08
-    },
-    {
-      "ticker": "MGM",
-      "ok": true,
-      "common_months": 280,
-      "month_diff": 9.145737656091057e-08,
-      "ret_diff": 8.322589373221945e-08
-    },
-    {
-      "ticker": "MRNA",
-      "ok": true,
-      "common_months": 97,
-      "month_diff": 8.79952037902143e-08,
-      "ret_diff": 5.647300636013597e-07
-    },
-    {
       "ticker": "MAA",
       "ok": true,
       "common_months": 280,
@@ -2194,32 +2187,11 @@
       "ret_diff": 3.316115759766092e-08
     },
     {
-      "ticker": "MSFT",
-      "ok": false,
-      "common_months": 286,
-      "month_diff": 0.01759030343704049,
-      "ret_diff": 0.017720549096639893
-    },
-    {
-      "ticker": "TAP",
+      "ticker": "MRNA",
       "ok": true,
-      "common_months": 256,
-      "month_diff": 7.199902007926084e-08,
-      "ret_diff": 1.0503876657352862e-09
-    },
-    {
-      "ticker": "MNST",
-      "ok": true,
-      "common_months": 180,
-      "month_diff": 5.7226313687763763e-08,
-      "ret_diff": 7.67055219341728e-09
-    },
-    {
-      "ticker": "MCO",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 4.091278738016513e-08,
-      "ret_diff": 1.227285795213362e-08
+      "common_months": 97,
+      "month_diff": 8.79952037902143e-08,
+      "ret_diff": 5.647300636013597e-07
     },
     {
       "ticker": "MDLZ",
@@ -2236,32 +2208,32 @@
       "ret_diff": 5.5634532314385865e-08
     },
     {
-      "ticker": "MOS",
+      "ticker": "TAP",
       "ok": true,
       "common_months": 256,
-      "month_diff": 7.529183898569158e-08,
-      "ret_diff": 2.7640918776050682e-08
+      "month_diff": 7.199902007926084e-08,
+      "ret_diff": 1.0503876657352862e-09
     },
     {
-      "ticker": "MS",
+      "ticker": "MCO",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 4.091278738016513e-08,
+      "ret_diff": 1.227285795213362e-08
+    },
+    {
+      "ticker": "MNST",
+      "ok": true,
+      "common_months": 180,
+      "month_diff": 5.7226313687763763e-08,
+      "ret_diff": 7.67055219341728e-09
+    },
+    {
+      "ticker": "MSFT",
       "ok": true,
       "common_months": 286,
-      "month_diff": 7.659229273038193e-08,
-      "ret_diff": 3.133878623273745e-08
-    },
-    {
-      "ticker": "MSI",
-      "ok": true,
-      "common_months": 240,
-      "month_diff": 3.572245099725535e-08,
-      "ret_diff": 7.860444095619812e-08
-    },
-    {
-      "ticker": "NDAQ",
-      "ok": true,
-      "common_months": 208,
-      "month_diff": 7.663309586902756e-08,
-      "ret_diff": 3.899514267047266e-08
+      "month_diff": 1.007962666665918e-07,
+      "ret_diff": 2.4717995428247264e-08
     },
     {
       "ticker": "MSCI",
@@ -2271,11 +2243,39 @@
       "ret_diff": 3.4155023254101025e-09
     },
     {
+      "ticker": "MS",
+      "ok": true,
+      "common_months": 286,
+      "month_diff": 7.659229273038193e-08,
+      "ret_diff": 3.133878623273745e-08
+    },
+    {
+      "ticker": "NDAQ",
+      "ok": true,
+      "common_months": 208,
+      "month_diff": 7.663309586902756e-08,
+      "ret_diff": 3.899514267047266e-08
+    },
+    {
       "ticker": "NFLX",
       "ok": true,
       "common_months": 240,
       "month_diff": 5.698688787525441e-08,
       "ret_diff": 1.9214650093246632e-08
+    },
+    {
+      "ticker": "MOS",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 7.529183898569158e-08,
+      "ret_diff": 2.7640918776050682e-08
+    },
+    {
+      "ticker": "MSI",
+      "ok": true,
+      "common_months": 240,
+      "month_diff": 3.572245099725535e-08,
+      "ret_diff": 7.860444095619812e-08
     },
     {
       "ticker": "NEM",
@@ -2285,11 +2285,11 @@
       "ret_diff": 1.6398952640273023e-08
     },
     {
-      "ticker": "NWSA",
+      "ticker": "NWS",
       "ok": true,
       "common_months": 162,
-      "month_diff": 4.2825867740958756e-08,
-      "ret_diff": 6.346138947677105e-09
+      "month_diff": 4.260341213147001e-08,
+      "ret_diff": 2.389788367196388e-10
     },
     {
       "ticker": "NTAP",
@@ -2299,32 +2299,11 @@
       "ret_diff": 3.7919893891569245e-09
     },
     {
-      "ticker": "NWS",
-      "ok": true,
-      "common_months": 162,
-      "month_diff": 4.260341213147001e-08,
-      "ret_diff": 2.389788367196388e-10
-    },
-    {
       "ticker": "NEE",
       "ok": true,
       "common_months": 199,
       "month_diff": 6.33470071953468e-08,
       "ret_diff": 1.278495309620098e-09
-    },
-    {
-      "ticker": "NI",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 6.455179524245125e-08,
-      "ret_diff": 3.9330439793872074e-08
-    },
-    {
-      "ticker": "NKE",
-      "ok": true,
-      "common_months": 286,
-      "month_diff": 0.015164097182326475,
-      "ret_diff": 0.008632881525237335
     },
     {
       "ticker": "NDSN",
@@ -2334,18 +2313,11 @@
       "ret_diff": 4.15583074619974e-08
     },
     {
-      "ticker": "NTRS",
+      "ticker": "NWSA",
       "ok": true,
-      "common_months": 174,
-      "month_diff": 8.878080914875852e-08,
-      "ret_diff": 1.92116775821205e-08
-    },
-    {
-      "ticker": "NCLH",
-      "ok": true,
-      "common_months": 163,
-      "month_diff": 8.875407098152266e-08,
-      "ret_diff": 9.188676486360237e-10
+      "common_months": 162,
+      "month_diff": 4.2825867740958756e-08,
+      "ret_diff": 6.346138947677105e-09
     },
     {
       "ticker": "NSC",
@@ -2355,11 +2327,32 @@
       "ret_diff": 9.130462164108621e-09
     },
     {
-      "ticker": "NRG",
+      "ticker": "NOC",
       "ok": true,
-      "common_months": 245,
-      "month_diff": 6.144957565012987e-08,
-      "ret_diff": 6.0475821017647036e-09
+      "common_months": 280,
+      "month_diff": 8.765202030858177e-08,
+      "ret_diff": 8.233396187051767e-09
+    },
+    {
+      "ticker": "NKE",
+      "ok": true,
+      "common_months": 286,
+      "month_diff": 9.881026219460409e-08,
+      "ret_diff": 1.3843554635961652e-08
+    },
+    {
+      "ticker": "NTRS",
+      "ok": true,
+      "common_months": 174,
+      "month_diff": 8.878080914875852e-08,
+      "ret_diff": 1.92116775821205e-08
+    },
+    {
+      "ticker": "NI",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 6.455179524245125e-08,
+      "ret_diff": 3.9330439793872074e-08
     },
     {
       "ticker": "NVR",
@@ -2369,13 +2362,6 @@
       "ret_diff": 8.667499162839931e-09
     },
     {
-      "ticker": "NUE",
-      "ok": true,
-      "common_months": 280,
-      "month_diff": 8.779131199787571e-08,
-      "ret_diff": 2.108309637982586e-08
-    },
-    {
       "ticker": "NVDA",
       "ok": true,
       "common_months": 256,
@@ -2383,11 +2369,11 @@
       "ret_diff": 2.6181300349925607e-08
     },
     {
-      "ticker": "NOC",
+      "ticker": "NCLH",
       "ok": true,
-      "common_months": 280,
-      "month_diff": 8.765202030858177e-08,
-      "ret_diff": 8.233396187051767e-09
+      "common_months": 163,
+      "month_diff": 8.875407098152266e-08,
+      "ret_diff": 9.188676486360237e-10
     },
     {
       "ticker": "NXPI",
@@ -2397,11 +2383,39 @@
       "ret_diff": 5.837295180555202e-08
     },
     {
+      "ticker": "NRG",
+      "ok": true,
+      "common_months": 245,
+      "month_diff": 6.144957565012987e-08,
+      "ret_diff": 6.0475821017647036e-09
+    },
+    {
+      "ticker": "NUE",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 8.779131199787571e-08,
+      "ret_diff": 2.108309637982586e-08
+    },
+    {
       "ticker": "ORLY",
       "ok": true,
       "common_months": 256,
       "month_diff": 6.34093820783832e-08,
       "ret_diff": 6.813872133193399e-09
+    },
+    {
+      "ticker": "OXY",
+      "ok": true,
+      "common_months": 312,
+      "month_diff": 5.606548580949777e-08,
+      "ret_diff": 6.786278961001813e-08
+    },
+    {
+      "ticker": "ON",
+      "ok": true,
+      "common_months": 141,
+      "month_diff": 8.835336950951955e-08,
+      "ret_diff": 5.86341593056261e-08
     },
     {
       "ticker": "ODFL",
@@ -2418,34 +2432,6 @@
       "ret_diff": 1.554872042230926e-08
     },
     {
-      "ticker": "OXY",
-      "ok": true,
-      "common_months": 312,
-      "month_diff": 5.606548580949777e-08,
-      "ret_diff": 6.786278961001813e-08
-    },
-    {
-      "ticker": "ORCL",
-      "ok": true,
-      "common_months": 162,
-      "month_diff": 5.17722671400378e-08,
-      "ret_diff": 6.518840356406486e-09
-    },
-    {
-      "ticker": "ON",
-      "ok": true,
-      "common_months": 141,
-      "month_diff": 8.835336950951955e-08,
-      "ret_diff": 5.86341593056261e-08
-    },
-    {
-      "ticker": "OMC",
-      "ok": true,
-      "common_months": 280,
-      "month_diff": 7.018104919431778e-08,
-      "ret_diff": 3.0234133197026836e-08
-    },
-    {
       "ticker": "OKE",
       "ok": true,
       "common_months": 280,
@@ -2460,11 +2446,18 @@
       "ret_diff": 1.2046161668166633e-07
     },
     {
-      "ticker": "PCAR",
+      "ticker": "OMC",
       "ok": true,
-      "common_months": 256,
-      "month_diff": 8.623034419841247e-08,
-      "ret_diff": 2.821474498482246e-08
+      "common_months": 280,
+      "month_diff": 7.018104919431778e-08,
+      "ret_diff": 3.0234133197026836e-08
+    },
+    {
+      "ticker": "ORCL",
+      "ok": true,
+      "common_months": 162,
+      "month_diff": 5.17722671400378e-08,
+      "ret_diff": 6.518840356406486e-09
     },
     {
       "ticker": "PLTR",
@@ -2488,13 +2481,6 @@
       "ret_diff": 1.5512976014875335e-08
     },
     {
-      "ticker": "PAYX",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 6.728379697840126e-08,
-      "ret_diff": 1.9133578055274825e-08
-    },
-    {
       "ticker": "PNR",
       "ok": true,
       "common_months": 280,
@@ -2502,39 +2488,11 @@
       "ret_diff": 2.2427106283195997e-08
     },
     {
-      "ticker": "PM",
+      "ticker": "PAYX",
       "ok": true,
-      "common_months": 201,
-      "month_diff": 7.718177075233257e-08,
-      "ret_diff": 6.004315356022971e-08
-    },
-    {
-      "ticker": "PFE",
-      "ok": true,
-      "common_months": 286,
-      "month_diff": 4.832119437914173e-08,
-      "ret_diff": 2.0857443772115403e-08
-    },
-    {
-      "ticker": "PSX",
-      "ok": true,
-      "common_months": 174,
-      "month_diff": 6.59304941752481e-08,
-      "ret_diff": 5.3561890478448504e-08
-    },
-    {
-      "ticker": "PEP",
-      "ok": true,
-      "common_months": 286,
-      "month_diff": 7.949888458647081e-08,
-      "ret_diff": 7.107881594414778e-08
-    },
-    {
-      "ticker": "PCG",
-      "ok": true,
-      "common_months": 280,
-      "month_diff": 6.419513465250049e-08,
-      "ret_diff": 4.394559049991642e-09
+      "common_months": 256,
+      "month_diff": 6.728379697840126e-08,
+      "ret_diff": 1.9133578055274825e-08
     },
     {
       "ticker": "PH",
@@ -2544,6 +2502,34 @@
       "ret_diff": 2.97413489391829e-08
     },
     {
+      "ticker": "PEP",
+      "ok": true,
+      "common_months": 286,
+      "month_diff": 7.949888458647081e-08,
+      "ret_diff": 7.107881594414778e-08
+    },
+    {
+      "ticker": "PSX",
+      "ok": true,
+      "common_months": 174,
+      "month_diff": 6.59304941752481e-08,
+      "ret_diff": 5.3561890478448504e-08
+    },
+    {
+      "ticker": "PM",
+      "ok": true,
+      "common_months": 201,
+      "month_diff": 7.718177075233257e-08,
+      "ret_diff": 6.004315356022971e-08
+    },
+    {
+      "ticker": "PCAR",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 8.623034419841247e-08,
+      "ret_diff": 2.821474498482246e-08
+    },
+    {
       "ticker": "PNW",
       "ok": true,
       "common_months": 280,
@@ -2551,11 +2537,18 @@
       "ret_diff": 3.682966842610824e-08
     },
     {
-      "ticker": "PNC",
+      "ticker": "PFE",
+      "ok": true,
+      "common_months": 286,
+      "month_diff": 4.832119437914173e-08,
+      "ret_diff": 2.0857443772115403e-08
+    },
+    {
+      "ticker": "PCG",
       "ok": true,
       "common_months": 280,
-      "month_diff": 4.5411729487909724e-08,
-      "ret_diff": 4.991793556285984e-08
+      "month_diff": 6.419513465250049e-08,
+      "ret_diff": 4.394559049991642e-09
     },
     {
       "ticker": "PPG",
@@ -2565,46 +2558,18 @@
       "ret_diff": 2.196946713439729e-08
     },
     {
+      "ticker": "PNC",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 4.5411729487909724e-08,
+      "ret_diff": 4.991793556285984e-08
+    },
+    {
       "ticker": "PFG",
       "ok": true,
       "common_months": 109,
       "month_diff": 5.8213300069276386e-08,
       "ret_diff": 4.02893791662251e-08
-    },
-    {
-      "ticker": "PGR",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 3.935653014597307e-08,
-      "ret_diff": 2.9519244604259143e-08
-    },
-    {
-      "ticker": "PG",
-      "ok": true,
-      "common_months": 286,
-      "month_diff": 7.19767958567985e-08,
-      "ret_diff": 5.0826087116817575e-08
-    },
-    {
-      "ticker": "PLD",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 0.006157277940301187,
-      "ret_diff": 0.00611003699052548
-    },
-    {
-      "ticker": "PRU",
-      "ok": true,
-      "common_months": 269,
-      "month_diff": 5.2538370987065264e-08,
-      "ret_diff": 2.0004723655375756e-08
-    },
-    {
-      "ticker": "PTC",
-      "ok": true,
-      "common_months": 146,
-      "month_diff": 7.816953950801064e-08,
-      "ret_diff": 7.141419655631864e-08
     },
     {
       "ticker": "PPL",
@@ -2614,25 +2579,25 @@
       "ret_diff": 4.379559603862049e-08
     },
     {
-      "ticker": "PEG",
+      "ticker": "PLD",
       "ok": true,
-      "common_months": 280,
-      "month_diff": 8.326910383438246e-08,
-      "ret_diff": 1.8931234357921767e-09
+      "common_months": 256,
+      "month_diff": 9.900170783172513e-08,
+      "ret_diff": 5.735712438337259e-08
     },
     {
-      "ticker": "PHM",
+      "ticker": "PRU",
       "ok": true,
-      "common_months": 280,
-      "month_diff": 5.381240719692926e-08,
-      "ret_diff": 3.73371198403305e-08
+      "common_months": 269,
+      "month_diff": 5.2538370987065264e-08,
+      "ret_diff": 2.0004723655375756e-08
     },
     {
-      "ticker": "QCOM",
+      "ticker": "PG",
       "ok": true,
       "common_months": 286,
-      "month_diff": 3.927602110209705e-08,
-      "ret_diff": 5.908340028337733e-08
+      "month_diff": 7.19767958567985e-08,
+      "ret_diff": 5.0826087116817575e-08
     },
     {
       "ticker": "PSA",
@@ -2642,6 +2607,20 @@
       "ret_diff": 4.7040582984436696e-08
     },
     {
+      "ticker": "PGR",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 3.935653014597307e-08,
+      "ret_diff": 2.9519244604259143e-08
+    },
+    {
+      "ticker": "PHM",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 5.381240719692926e-08,
+      "ret_diff": 3.73371198403305e-08
+    },
+    {
       "ticker": "PWR",
       "ok": true,
       "common_months": 280,
@@ -2649,32 +2628,18 @@
       "ret_diff": 1.4318714880445782e-08
     },
     {
-      "ticker": "RL",
+      "ticker": "PEG",
       "ok": true,
       "common_months": 280,
-      "month_diff": 7.218223219140896e-08,
-      "ret_diff": 6.9594414009444e-08
+      "month_diff": 8.326910383438246e-08,
+      "ret_diff": 1.8931234357921767e-09
     },
     {
-      "ticker": "RDDT",
+      "ticker": "PTC",
       "ok": true,
-      "common_months": 34,
-      "month_diff": 5.477420783606135e-08,
-      "ret_diff": 7.596154594224913e-09
-    },
-    {
-      "ticker": "RJF",
-      "ok": true,
-      "common_months": 280,
-      "month_diff": 1.0128785499219362e-07,
-      "ret_diff": 3.958304461981754e-09
-    },
-    {
-      "ticker": "RTX",
-      "ok": true,
-      "common_months": 81,
-      "month_diff": 6.684924658273417e-08,
-      "ret_diff": 5.6833338257789023e-08
+      "common_months": 146,
+      "month_diff": 7.816953950801064e-08,
+      "ret_diff": 7.141419655631864e-08
     },
     {
       "ticker": "Q",
@@ -2684,11 +2649,11 @@
       "ret_diff": 6.265587648712767e-08
     },
     {
-      "ticker": "O",
+      "ticker": "QCOM",
       "ok": true,
-      "common_months": 280,
-      "month_diff": 4.869057690370937e-08,
-      "ret_diff": 5.25941292739418e-08
+      "common_months": 286,
+      "month_diff": 3.927602110209705e-08,
+      "ret_diff": 5.908340028337733e-08
     },
     {
       "ticker": "DGX",
@@ -2698,11 +2663,25 @@
       "ret_diff": 9.5385608300802e-08
     },
     {
+      "ticker": "RL",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 7.218223219140896e-08,
+      "ret_diff": 6.9594414009444e-08
+    },
+    {
       "ticker": "REG",
       "ok": true,
       "common_months": 98,
       "month_diff": 8.544499563445385e-08,
       "ret_diff": 7.243307642568197e-08
+    },
+    {
+      "ticker": "O",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 4.869057690370937e-08,
+      "ret_diff": 5.25941292739418e-08
     },
     {
       "ticker": "REGN",
@@ -2712,32 +2691,11 @@
       "ret_diff": 1.6819457826500184e-08
     },
     {
-      "ticker": "RF",
+      "ticker": "RDDT",
       "ok": true,
-      "common_months": 244,
-      "month_diff": 6.432804333655895e-08,
-      "ret_diff": 1.4543854565118863e-08
-    },
-    {
-      "ticker": "RSG",
-      "ok": true,
-      "common_months": 312,
-      "month_diff": 2.3904618728920468e-08,
-      "ret_diff": 1.5012713960871338e-08
-    },
-    {
-      "ticker": "HOOD",
-      "ok": true,
-      "common_months": 66,
-      "month_diff": 5.8613975895127624e-08,
-      "ret_diff": 2.4137821741376797e-08
-    },
-    {
-      "ticker": "RMD",
-      "ok": true,
-      "common_months": 280,
-      "month_diff": 5.197493968545075e-08,
-      "ret_diff": 3.531029091341509e-08
+      "common_months": 34,
+      "month_diff": 5.477420783606135e-08,
+      "ret_diff": 7.596154594224913e-09
     },
     {
       "ticker": "RVTY",
@@ -2747,18 +2705,39 @@
       "ret_diff": 5.677688941219117e-08
     },
     {
-      "ticker": "ROP",
+      "ticker": "RTX",
       "ok": true,
-      "common_months": 42,
-      "month_diff": 7.36696981196161e-08,
-      "ret_diff": 3.839711881781227e-09
+      "common_months": 81,
+      "month_diff": 6.684924658273417e-08,
+      "ret_diff": 5.6833338257789023e-08
     },
     {
-      "ticker": "ROK",
+      "ticker": "RF",
       "ok": true,
-      "common_months": 312,
-      "month_diff": 5.8947468684067417e-08,
-      "ret_diff": 8.467293532987696e-11
+      "common_months": 244,
+      "month_diff": 6.432804333655895e-08,
+      "ret_diff": 1.4543854565118863e-08
+    },
+    {
+      "ticker": "RMD",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 5.197493968545075e-08,
+      "ret_diff": 3.531029091341509e-08
+    },
+    {
+      "ticker": "HOOD",
+      "ok": true,
+      "common_months": 66,
+      "month_diff": 5.8613975895127624e-08,
+      "ret_diff": 2.4137821741376797e-08
+    },
+    {
+      "ticker": "RJF",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 1.0128785499219362e-07,
+      "ret_diff": 3.958304461981754e-09
     },
     {
       "ticker": "ROL",
@@ -2768,13 +2747,6 @@
       "ret_diff": 1.4952120541700253e-08
     },
     {
-      "ticker": "SPGI",
-      "ok": false,
-      "common_months": 129,
-      "month_diff": 0.05765361816970915,
-      "ret_diff": 0.05184524863035589
-    },
-    {
       "ticker": "ROST",
       "ok": true,
       "common_months": 256,
@@ -2782,11 +2754,25 @@
       "ret_diff": 2.7418443293569794e-08
     },
     {
-      "ticker": "RCL",
+      "ticker": "RSG",
       "ok": true,
-      "common_months": 256,
-      "month_diff": 7.791760103792456e-08,
-      "ret_diff": 2.104163576710505e-08
+      "common_months": 312,
+      "month_diff": 2.3904618728920468e-08,
+      "ret_diff": 1.5012713960871338e-08
+    },
+    {
+      "ticker": "SPGI",
+      "ok": false,
+      "common_months": 129,
+      "month_diff": 0.05765361816970915,
+      "ret_diff": 0.05184524863035589
+    },
+    {
+      "ticker": "ROP",
+      "ok": true,
+      "common_months": 42,
+      "month_diff": 7.36696981196161e-08,
+      "ret_diff": 3.839711881781227e-09
     },
     {
       "ticker": "CRM",
@@ -2796,32 +2782,18 @@
       "ret_diff": 1.593993625981227e-08
     },
     {
-      "ticker": "SLB",
+      "ticker": "ROK",
       "ok": true,
-      "common_months": 286,
-      "month_diff": 6.27948341103135e-08,
-      "ret_diff": 7.409143099046389e-08
+      "common_months": 312,
+      "month_diff": 5.8947468684067417e-08,
+      "ret_diff": 8.467293532987696e-11
     },
     {
-      "ticker": "SBAC",
+      "ticker": "RCL",
       "ok": true,
-      "common_months": 251,
-      "month_diff": 6.323417500730955e-08,
-      "ret_diff": 1.3535667475750301e-08
-    },
-    {
-      "ticker": "NOW",
-      "ok": true,
-      "common_months": 174,
-      "month_diff": 7.07305314318063e-08,
-      "ret_diff": 2.2630849971783107e-08
-    },
-    {
-      "ticker": "SRE",
-      "ok": true,
-      "common_months": 280,
-      "month_diff": 6.626131343612229e-08,
-      "ret_diff": 7.634166632186634e-10
+      "common_months": 256,
+      "month_diff": 7.791760103792456e-08,
+      "ret_diff": 2.104163576710505e-08
     },
     {
       "ticker": "STX",
@@ -2831,39 +2803,25 @@
       "ret_diff": 8.070455193021076e-08
     },
     {
-      "ticker": "SW",
-      "ok": true,
-      "common_months": 30,
-      "month_diff": 8.247457983223683e-08,
-      "ret_diff": 5.050995088851096e-08
-    },
-    {
-      "ticker": "SWKS",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 6.549636755170951e-08,
-      "ret_diff": 4.515974971752712e-08
-    },
-    {
-      "ticker": "SJM",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 0.007665209977264054,
-      "ret_diff": 0.010223831553030971
-    },
-    {
-      "ticker": "SOLV",
-      "ok": true,
-      "common_months": 33,
-      "month_diff": 7.732438600527303e-08,
-      "ret_diff": 7.229664067409658e-08
-    },
-    {
-      "ticker": "SNA",
+      "ticker": "SRE",
       "ok": true,
       "common_months": 280,
-      "month_diff": 6.132598739938544e-08,
-      "ret_diff": 3.961273820074496e-08
+      "month_diff": 6.626131343612229e-08,
+      "ret_diff": 7.634166632186634e-10
+    },
+    {
+      "ticker": "NOW",
+      "ok": true,
+      "common_months": 174,
+      "month_diff": 7.07305314318063e-08,
+      "ret_diff": 2.2630849971783107e-08
+    },
+    {
+      "ticker": "SLB",
+      "ok": true,
+      "common_months": 286,
+      "month_diff": 6.27948341103135e-08,
+      "ret_diff": 7.409143099046389e-08
     },
     {
       "ticker": "SHW",
@@ -2873,11 +2831,39 @@
       "ret_diff": 3.432649986478964e-08
     },
     {
-      "ticker": "SO",
+      "ticker": "SJM",
       "ok": true,
-      "common_months": 286,
-      "month_diff": 6.160047927306067e-08,
-      "ret_diff": 1.6053780527158779e-10
+      "common_months": 256,
+      "month_diff": 9.887371610339812e-08,
+      "ret_diff": 7.193331996724339e-08
+    },
+    {
+      "ticker": "SWKS",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 6.549636755170951e-08,
+      "ret_diff": 4.515974971752712e-08
+    },
+    {
+      "ticker": "SOLV",
+      "ok": true,
+      "common_months": 33,
+      "month_diff": 7.732438600527303e-08,
+      "ret_diff": 7.229664067409658e-08
+    },
+    {
+      "ticker": "SW",
+      "ok": true,
+      "common_months": 30,
+      "month_diff": 8.247457983223683e-08,
+      "ret_diff": 5.050995088851096e-08
+    },
+    {
+      "ticker": "SBAC",
+      "ok": true,
+      "common_months": 251,
+      "month_diff": 6.323417500730955e-08,
+      "ret_diff": 1.3535667475750301e-08
     },
     {
       "ticker": "SPG",
@@ -2887,25 +2873,18 @@
       "ret_diff": 2.556512090912122e-08
     },
     {
-      "ticker": "SWK",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 8.932522277405042e-08,
-      "ret_diff": 5.719088536082495e-08
-    },
-    {
-      "ticker": "LUV",
+      "ticker": "SNA",
       "ok": true,
       "common_months": 280,
-      "month_diff": 7.481222130678589e-08,
-      "ret_diff": 7.088203402005888e-08
+      "month_diff": 6.132598739938544e-08,
+      "ret_diff": 3.961273820074496e-08
     },
     {
-      "ticker": "STLD",
+      "ticker": "SO",
       "ok": true,
-      "common_months": 256,
-      "month_diff": 6.230885674085584e-08,
-      "ret_diff": 8.529271955382e-09
+      "common_months": 286,
+      "month_diff": 6.160047927306067e-08,
+      "ret_diff": 1.6053780527158779e-10
     },
     {
       "ticker": "SBUX",
@@ -2915,6 +2894,13 @@
       "ret_diff": 1.1264435384461535e-08
     },
     {
+      "ticker": "SWK",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 8.932522277405042e-08,
+      "ret_diff": 5.719088536082495e-08
+    },
+    {
       "ticker": "STT",
       "ok": true,
       "common_months": 280,
@@ -2922,11 +2908,18 @@
       "ret_diff": 9.563112879362734e-08
     },
     {
-      "ticker": "SYK",
+      "ticker": "STLD",
       "ok": true,
-      "common_months": 280,
-      "month_diff": 1.0956439666642837e-07,
-      "ret_diff": 1.69941265504292e-08
+      "common_months": 256,
+      "month_diff": 6.230885674085584e-08,
+      "ret_diff": 8.529271955382e-09
+    },
+    {
+      "ticker": "SYF",
+      "ok": true,
+      "common_months": 150,
+      "month_diff": 6.958700182746469e-08,
+      "ret_diff": 1.1717185222082094e-08
     },
     {
       "ticker": "STE",
@@ -2934,6 +2927,13 @@
       "common_months": 312,
       "month_diff": 9.51472125532149e-08,
       "ret_diff": 7.032029158970943e-08
+    },
+    {
+      "ticker": "SYY",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 6.345872050061985e-08,
+      "ret_diff": 2.0850037918407338e-08
     },
     {
       "ticker": "SMCI",
@@ -2950,25 +2950,25 @@
       "ret_diff": 1.520644477004396e-08
     },
     {
-      "ticker": "SYF",
+      "ticker": "TMUS",
       "ok": true,
-      "common_months": 150,
-      "month_diff": 6.958700182746469e-08,
-      "ret_diff": 1.1717185222082094e-08
+      "common_months": 135,
+      "month_diff": 6.625636572721305e-08,
+      "ret_diff": 3.4533333970188096e-09
     },
     {
-      "ticker": "SYY",
+      "ticker": "SYK",
       "ok": true,
       "common_months": 280,
-      "month_diff": 6.345872050061985e-08,
-      "ret_diff": 2.0850037918407338e-08
+      "month_diff": 1.0956439666642837e-07,
+      "ret_diff": 1.69941265504292e-08
     },
     {
-      "ticker": "TRGP",
+      "ticker": "TPR",
       "ok": true,
-      "common_months": 192,
-      "month_diff": 7.879610752770105e-08,
-      "ret_diff": 2.6465108327045073e-08
+      "common_months": 110,
+      "month_diff": 9.271357348517029e-08,
+      "ret_diff": 1.1407752076308952e-08
     },
     {
       "ticker": "TTWO",
@@ -2985,46 +2985,11 @@
       "ret_diff": 4.7792606094887446e-08
     },
     {
-      "ticker": "TMUS",
-      "ok": true,
-      "common_months": 135,
-      "month_diff": 6.625636572721305e-08,
-      "ret_diff": 3.4533333970188096e-09
-    },
-    {
-      "ticker": "TPR",
-      "ok": true,
-      "common_months": 110,
-      "month_diff": 9.271357348517029e-08,
-      "ret_diff": 1.1407752076308952e-08
-    },
-    {
-      "ticker": "TGT",
-      "ok": false,
-      "common_months": 286,
-      "month_diff": 0.010877777691032708,
-      "ret_diff": 0.019028101772298633
-    },
-    {
-      "ticker": "TSLA",
+      "ticker": "TRGP",
       "ok": true,
       "common_months": 192,
-      "month_diff": 7.168750726371798e-08,
-      "ret_diff": 1.3079301863783144e-08
-    },
-    {
-      "ticker": "TDY",
-      "ok": true,
-      "common_months": 280,
-      "month_diff": 6.273951258517485e-08,
-      "ret_diff": 5.60417769968069e-08
-    },
-    {
-      "ticker": "TER",
-      "ok": true,
-      "common_months": 98,
-      "month_diff": 5.4456389175783215e-08,
-      "ret_diff": 1.840887664528168e-09
+      "month_diff": 7.879610752770105e-08,
+      "ret_diff": 2.6465108327045073e-08
     },
     {
       "ticker": "TEL",
@@ -3034,11 +2999,18 @@
       "ret_diff": 4.661582431175759e-08
     },
     {
-      "ticker": "TXN",
+      "ticker": "TDY",
       "ok": true,
-      "common_months": 174,
-      "month_diff": 6.46134465931425e-08,
-      "ret_diff": 6.413513564673679e-08
+      "common_months": 280,
+      "month_diff": 6.273951258517485e-08,
+      "ret_diff": 5.60417769968069e-08
+    },
+    {
+      "ticker": "TSLA",
+      "ok": true,
+      "common_months": 192,
+      "month_diff": 7.168750726371798e-08,
+      "ret_diff": 1.3079301863783144e-08
     },
     {
       "ticker": "TPL",
@@ -3046,6 +3018,34 @@
       "common_months": 280,
       "month_diff": 7.389432266080576e-08,
       "ret_diff": 2.5706504147571252e-08
+    },
+    {
+      "ticker": "TGT",
+      "ok": true,
+      "common_months": 286,
+      "month_diff": 5.142178083339388e-08,
+      "ret_diff": 3.122002856237316e-08
+    },
+    {
+      "ticker": "TER",
+      "ok": true,
+      "common_months": 98,
+      "month_diff": 5.4456389175783215e-08,
+      "ret_diff": 1.840887664528168e-09
+    },
+    {
+      "ticker": "TMO",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 4.9926990763893286e-08,
+      "ret_diff": 2.0557595847847665e-08
+    },
+    {
+      "ticker": "TXN",
+      "ok": true,
+      "common_months": 174,
+      "month_diff": 6.46134465931425e-08,
+      "ret_diff": 6.413513564673679e-08
     },
     {
       "ticker": "TKO",
@@ -3062,18 +3062,11 @@
       "ret_diff": 8.534437823115582e-09
     },
     {
-      "ticker": "TSCO",
+      "ticker": "TJX",
       "ok": true,
       "common_months": 256,
-      "month_diff": 7.562658232984631e-08,
-      "ret_diff": 4.165509059905759e-08
-    },
-    {
-      "ticker": "TT",
-      "ok": true,
-      "common_months": 82,
-      "month_diff": 6.839409105729999e-08,
-      "ret_diff": 5.464999741633392e-08
+      "month_diff": 4.525247854214598e-08,
+      "ret_diff": 2.426296763502478e-08
     },
     {
       "ticker": "TTD",
@@ -3083,20 +3076,6 @@
       "ret_diff": 2.038442081797598e-09
     },
     {
-      "ticker": "TMO",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 4.9926990763893286e-08,
-      "ret_diff": 2.0557595847847665e-08
-    },
-    {
-      "ticker": "TRV",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 7.649013844535091e-08,
-      "ret_diff": 4.973649625483745e-08
-    },
-    {
       "ticker": "TFC",
       "ok": true,
       "common_months": 85,
@@ -3104,11 +3083,11 @@
       "ret_diff": 7.986588723696286e-09
     },
     {
-      "ticker": "TJX",
+      "ticker": "TSCO",
       "ok": true,
       "common_months": 256,
-      "month_diff": 4.525247854214598e-08,
-      "ret_diff": 2.426296763502478e-08
+      "month_diff": 7.562658232984631e-08,
+      "ret_diff": 4.165509059905759e-08
     },
     {
       "ticker": "TDG",
@@ -3118,18 +3097,25 @@
       "ret_diff": 2.0153151814028547e-08
     },
     {
-      "ticker": "TRMB",
+      "ticker": "LUV",
       "ok": true,
-      "common_months": 256,
-      "month_diff": 0.0076544698736312755,
-      "ret_diff": 0.005360571314008689
+      "common_months": 280,
+      "month_diff": 7.481222130678589e-08,
+      "ret_diff": 7.088203402005888e-08
     },
     {
-      "ticker": "USB",
+      "ticker": "TRV",
       "ok": true,
-      "common_months": 286,
-      "month_diff": 5.8453127449453746e-08,
-      "ret_diff": 1.6559487781009352e-08
+      "common_months": 256,
+      "month_diff": 7.649013844535091e-08,
+      "ret_diff": 4.973649625483745e-08
+    },
+    {
+      "ticker": "TT",
+      "ok": true,
+      "common_months": 82,
+      "month_diff": 6.839409105729999e-08,
+      "ret_diff": 5.464999741633392e-08
     },
     {
       "ticker": "UBER",
@@ -3139,32 +3125,11 @@
       "ret_diff": 1.6226617494119466e-08
     },
     {
-      "ticker": "TYL",
+      "ticker": "USB",
       "ok": true,
-      "common_months": 256,
-      "month_diff": 6.202371016783559e-08,
-      "ret_diff": 3.678625737357777e-09
-    },
-    {
-      "ticker": "ULTA",
-      "ok": true,
-      "common_months": 208,
-      "month_diff": 8.250822380873046e-08,
-      "ret_diff": 1.3272967169797312e-09
-    },
-    {
-      "ticker": "UAL",
-      "ok": true,
-      "common_months": 100,
-      "month_diff": 3.3908420071782075e-08,
-      "ret_diff": 2.489494943525017e-09
-    },
-    {
-      "ticker": "UDR",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 9.435814862790437e-08,
-      "ret_diff": 2.5064190722901003e-08
+      "common_months": 286,
+      "month_diff": 5.8453127449453746e-08,
+      "ret_diff": 1.6559487781009352e-08
     },
     {
       "ticker": "TSN",
@@ -3174,11 +3139,32 @@
       "ret_diff": 1.989328302087756e-08
     },
     {
+      "ticker": "TRMB",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 6.295833343550328e-08,
+      "ret_diff": 9.731366712451006e-09
+    },
+    {
+      "ticker": "UAL",
+      "ok": true,
+      "common_months": 100,
+      "month_diff": 3.3908420071782075e-08,
+      "ret_diff": 2.489494943525017e-09
+    },
+    {
       "ticker": "UNP",
       "ok": true,
       "common_months": 256,
       "month_diff": 6.76354294792958e-08,
       "ret_diff": 4.096086159144363e-08
+    },
+    {
+      "ticker": "UDR",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 9.435814862790437e-08,
+      "ret_diff": 2.5064190722901003e-08
     },
     {
       "ticker": "URI",
@@ -3202,32 +3188,18 @@
       "ret_diff": 5.020698412572244e-09
     },
     {
+      "ticker": "UPS",
+      "ok": true,
+      "common_months": 286,
+      "month_diff": 6.189516699173225e-08,
+      "ret_diff": 3.187878494514962e-08
+    },
+    {
       "ticker": "VLO",
       "ok": true,
       "common_months": 256,
       "month_diff": 8.121449535103409e-08,
       "ret_diff": 4.3915556080520446e-08
-    },
-    {
-      "ticker": "VEEV",
-      "ok": true,
-      "common_months": 159,
-      "month_diff": 7.68204391210503e-08,
-      "ret_diff": 8.42375156295816e-08
-    },
-    {
-      "ticker": "UPS",
-      "ok": false,
-      "common_months": 286,
-      "month_diff": 0.026679580816080017,
-      "ret_diff": 0.030547466095943943
-    },
-    {
-      "ticker": "VTR",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 7.527646628258111e-08,
-      "ret_diff": 2.1495508484292714e-08
     },
     {
       "ticker": "VLTO",
@@ -3237,18 +3209,11 @@
       "ret_diff": 1.4621147181870242e-08
     },
     {
-      "ticker": "VRSN",
+      "ticker": "VTR",
       "ok": true,
       "common_months": 256,
-      "month_diff": 6.802307761510917e-08,
-      "ret_diff": 3.194990694233013e-08
-    },
-    {
-      "ticker": "VRT",
-      "ok": true,
-      "common_months": 83,
-      "month_diff": 5.190322505121969e-08,
-      "ret_diff": 6.294839871578972e-08
+      "month_diff": 7.527646628258111e-08,
+      "ret_diff": 2.1495508484292714e-08
     },
     {
       "ticker": "VRSK",
@@ -3258,11 +3223,18 @@
       "ret_diff": 2.897928419454132e-08
     },
     {
-      "ticker": "VICI",
+      "ticker": "VRSN",
       "ok": true,
-      "common_months": 107,
-      "month_diff": 4.8766418569989867e-08,
-      "ret_diff": 5.038924788536292e-08
+      "common_months": 256,
+      "month_diff": 6.802307761510917e-08,
+      "ret_diff": 3.194990694233013e-08
+    },
+    {
+      "ticker": "TYL",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 6.202371016783559e-08,
+      "ret_diff": 3.678625737357777e-09
     },
     {
       "ticker": "VZ",
@@ -3272,11 +3244,18 @@
       "ret_diff": 4.3414345007875e-08
     },
     {
-      "ticker": "V",
+      "ticker": "VEEV",
       "ok": true,
-      "common_months": 226,
-      "month_diff": 8.702004494764992e-08,
-      "ret_diff": 2.315909419792206e-08
+      "common_months": 159,
+      "month_diff": 7.68204391210503e-08,
+      "ret_diff": 8.42375156295816e-08
+    },
+    {
+      "ticker": "VICI",
+      "ok": true,
+      "common_months": 107,
+      "month_diff": 4.8766418569989867e-08,
+      "ret_diff": 5.038924788536292e-08
     },
     {
       "ticker": "VTRS",
@@ -3293,18 +3272,11 @@
       "ret_diff": 1.1991126758204018e-08
     },
     {
-      "ticker": "VST",
+      "ticker": "V",
       "ok": true,
-      "common_months": 116,
-      "month_diff": 8.022976349941757e-08,
-      "ret_diff": 3.2525669824146064e-08
-    },
-    {
-      "ticker": "WRB",
-      "ok": true,
-      "common_months": 245,
-      "month_diff": 7.241345789665843e-08,
-      "ret_diff": 9.1239644728347e-09
+      "common_months": 226,
+      "month_diff": 8.702004494764992e-08,
+      "ret_diff": 2.315909419792206e-08
     },
     {
       "ticker": "VMC",
@@ -3314,39 +3286,25 @@
       "ret_diff": 6.377331995821578e-11
     },
     {
-      "ticker": "GWW",
+      "ticker": "VST",
       "ok": true,
-      "common_months": 256,
-      "month_diff": 7.957107261979957e-08,
-      "ret_diff": 4.179382018243416e-08
+      "common_months": 116,
+      "month_diff": 8.022976349941757e-08,
+      "ret_diff": 3.2525669824146064e-08
     },
     {
-      "ticker": "DIS",
+      "ticker": "ULTA",
       "ok": true,
-      "common_months": 286,
-      "month_diff": 5.851749618202007e-08,
-      "ret_diff": 5.593720775465272e-08
+      "common_months": 208,
+      "month_diff": 8.250822380873046e-08,
+      "ret_diff": 1.3272967169797312e-09
     },
     {
-      "ticker": "WMT",
+      "ticker": "VRT",
       "ok": true,
-      "common_months": 286,
-      "month_diff": 5.058111807176857e-08,
-      "ret_diff": 2.613574978660438e-08
-    },
-    {
-      "ticker": "WM",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 4.3264102966844575e-08,
-      "ret_diff": 4.232855244090672e-08
-    },
-    {
-      "ticker": "WEC",
-      "ok": true,
-      "common_months": 256,
-      "month_diff": 5.91254585291523e-08,
-      "ret_diff": 2.138900878634331e-08
+      "common_months": 83,
+      "month_diff": 5.190322505121969e-08,
+      "ret_diff": 6.294839871578972e-08
     },
     {
       "ticker": "WAB",
@@ -3356,11 +3314,39 @@
       "ret_diff": 2.5084738730640765e-09
     },
     {
+      "ticker": "GWW",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 7.957107261979957e-08,
+      "ret_diff": 4.179382018243416e-08
+    },
+    {
+      "ticker": "WRB",
+      "ok": true,
+      "common_months": 245,
+      "month_diff": 7.241345789665843e-08,
+      "ret_diff": 9.1239644728347e-09
+    },
+    {
       "ticker": "WAT",
       "ok": true,
       "common_months": 312,
       "month_diff": 7.945562141564722e-08,
       "ret_diff": 2.875959115300475e-08
+    },
+    {
+      "ticker": "WM",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 4.3264102966844575e-08,
+      "ret_diff": 4.232855244090672e-08
+    },
+    {
+      "ticker": "WMT",
+      "ok": true,
+      "common_months": 286,
+      "month_diff": 5.058111807176857e-08,
+      "ret_diff": 2.613574978660438e-08
     },
     {
       "ticker": "WELL",
@@ -3370,18 +3356,11 @@
       "ret_diff": 2.5086528632201066e-08
     },
     {
-      "ticker": "WFC",
+      "ticker": "DIS",
       "ok": true,
       "common_months": 286,
-      "month_diff": 4.4115023301039e-08,
-      "ret_diff": 1.168180374655492e-08
-    },
-    {
-      "ticker": "WDC",
-      "ok": true,
-      "common_months": 174,
-      "month_diff": 1.048860316377187e-07,
-      "ret_diff": 1.2096710921838394e-07
+      "month_diff": 5.851749618202007e-08,
+      "ret_diff": 5.593720775465272e-08
     },
     {
       "ticker": "WST",
@@ -3391,6 +3370,27 @@
       "ret_diff": 1.1225492269062443e-07
     },
     {
+      "ticker": "WDC",
+      "ok": true,
+      "common_months": 174,
+      "month_diff": 1.048860316377187e-07,
+      "ret_diff": 1.2096710921838394e-07
+    },
+    {
+      "ticker": "WFC",
+      "ok": true,
+      "common_months": 286,
+      "month_diff": 4.4115023301039e-08,
+      "ret_diff": 1.168180374655492e-08
+    },
+    {
+      "ticker": "WEC",
+      "ok": true,
+      "common_months": 256,
+      "month_diff": 5.91254585291523e-08,
+      "ret_diff": 2.138900878634331e-08
+    },
+    {
       "ticker": "WSM",
       "ok": true,
       "common_months": 256,
@@ -3398,18 +3398,18 @@
       "ret_diff": 2.224634920722224e-09
     },
     {
-      "ticker": "WTW",
-      "ok": true,
-      "common_months": 67,
-      "month_diff": 7.662507028882715e-08,
-      "ret_diff": 2.0702489278434655e-08
-    },
-    {
       "ticker": "WDAY",
       "ok": true,
       "common_months": 112,
       "month_diff": 5.245071543757973e-08,
       "ret_diff": 1.589703613191773e-08
+    },
+    {
+      "ticker": "WTW",
+      "ok": true,
+      "common_months": 67,
+      "month_diff": 7.662507028882715e-08,
+      "ret_diff": 2.0702489278434655e-08
     },
     {
       "ticker": "WY",
@@ -3440,18 +3440,18 @@
       "ret_diff": 9.577380954972625e-08
     },
     {
+      "ticker": "YUM",
+      "ok": true,
+      "common_months": 280,
+      "month_diff": 4.5542525417552326e-08,
+      "ret_diff": 2.738971272009394e-08
+    },
+    {
       "ticker": "XYL",
       "ok": true,
       "common_months": 174,
       "month_diff": 4.5312400165364863e-08,
       "ret_diff": 2.119528652588798e-08
-    },
-    {
-      "ticker": "WYNN",
-      "ok": true,
-      "common_months": 235,
-      "month_diff": 8.179460708745978e-08,
-      "ret_diff": 4.679023279940964e-09
     },
     {
       "ticker": "ZBH",
@@ -3461,27 +3461,21 @@
       "ret_diff": 6.544652175755061e-08
     },
     {
+      "ticker": "WYNN",
+      "ok": true,
+      "common_months": 235,
+      "month_diff": 8.179460708745978e-08,
+      "ret_diff": 4.679023279940964e-09
+    },
+    {
       "ticker": "ZTS",
       "ok": true,
       "common_months": 167,
       "month_diff": 5.146647619191924e-08,
       "ret_diff": 8.192937439588377e-10
-    },
-    {
-      "ticker": "YUM",
-      "ok": true,
-      "common_months": 280,
-      "month_diff": 4.5542525417552326e-08,
-      "ret_diff": 2.738971272009394e-08
     }
   ],
   "quarantine": {
-    "AMAT": "两源月收益最大差 2.88%",
-    "CTSH": "两源月收益最大差 3.38%",
-    "DE": "两源月收益最大差 1.36%",
-    "ETN": "两源月收益最大差 4.41%",
-    "ECHO": "两源月收益最大差 160.44%",
-    "INTC": "两源月收益最大差 4.85%",
-    "TGT": "两源月收益最大差 1.09%"
+    "ECHO": "两源月收益最大差 160.44%"
   }
 }
