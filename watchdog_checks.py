@@ -51,6 +51,10 @@ def quote_problems(row, heartbeat, calendar, now, *, closing_only=False):
     elif payload.get('previous_session')!=calendar.previous(dt.date.fromisoformat(payload['session'])).isoformat():
         problems.append('报价前一场次与核验日历不一致')
     deadlines=[]
+    # Vendors stamp each constituent with its last trade; thin names can sit idle for
+    # minutes. Judge them against the snapshot's own collection time, exactly as the
+    # collector did, while the snapshot as a whole is still held to the current clock.
+    collected_minimum=calendar.state(source)['minimum_source_time']
     for symbol,quote in quotes.items():
         if not isinstance(quote,dict) or type(quote.get('p')) not in (int,float) or not math.isfinite(quote['p']) or quote['p']<=0:
             problems.append('成分报价价格无效：'+symbol)
@@ -65,7 +69,7 @@ def quote_problems(row, heartbeat, calendar, now, *, closing_only=False):
         if stamp.astimezone(ZoneInfo('America/New_York')).date().isoformat()!=payload.get('session'):
             problems.append('成分报价场次不一致：'+symbol)
         if stamp>now+dt.timedelta(minutes=5):problems.append('成分报价时间来自未来：'+symbol)
-        if stamp<minimum:problems.append('成分报价未达到应有时点：'+symbol)
+        if stamp<collected_minimum:problems.append('成分报价未达到应有时点：'+symbol)
         if symbol=='SPY' and stamp!=source:problems.append('基准成分时间与快照不一致')
     try:
         deadline=timestamp(payload.get('fresh_until'))

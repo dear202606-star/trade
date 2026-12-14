@@ -69,6 +69,19 @@ class OnlineQuoteMonitorTests(unittest.TestCase):
         args=self.snapshot('2026-11-25T21:00:00Z','2026-11-25','2026-11-24','2026-11-25T21:05:00Z')
         self.assertEqual(quote_problems(*args,dt.datetime(2026,11,26,18,tzinfo=dt.timezone.utc)),[])
 
+    def test_thin_constituent_is_judged_at_collection_time_not_at_check_time(self):
+        row,event,calendar=self.snapshot('2026-11-03T15:55:00Z','2026-11-03','2026-11-02','2026-11-03T15:59:00Z')
+        for stamp,expected in (('2026-11-03T15:40:00Z',False),('2026-11-03T15:30:00Z',True)):
+            payload=dict(row['payload'],quotes={'SPY':{'p':100,'as_of':'2026-11-03T15:55:00Z'},'ERIE':{'p':10,'as_of':stamp}})
+            payload.pop('version');payload['count']=payload['universe']=2
+            sha=hashlib.sha256(json.dumps(payload,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+            payload['version']=sha;event['metrics']['stored_evidence_sha256']=sha
+            with self.subTest(stamp=stamp):
+                got=quote_problems({'source_as_of':row['source_as_of'],'evidence_sha256':sha,'payload':payload},event,calendar,
+                                   dt.datetime(2026,11,3,16,20,tzinfo=dt.timezone.utc),closing_only=True)
+                self.assertEqual(any('ERIE' in p for p in got),expected)
+                self.assertTrue(any('报价未达到交易所应有时点' in p for p in got))
+
     def test_open_session_accepts_a_fresh_intraday_snapshot_but_not_a_stale_one(self):
         now=dt.datetime(2026,11,3,16,tzinfo=dt.timezone.utc)
         args=self.snapshot('2026-11-03T15:55:00Z','2026-11-03','2026-11-02','2026-11-03T15:59:00Z')
