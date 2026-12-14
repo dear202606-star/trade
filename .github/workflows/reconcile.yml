@@ -67,6 +67,7 @@ concurrency:
 permissions:
   contents: read
   actions: write                # 读运行历史 + 派发补采
+  issues: read                  # 读在册告警，恢复后唤起看门狗关单
 
 jobs:
   reconcile:
@@ -170,6 +171,18 @@ jobs:
             # 全量构建才刷新、备库一致性回执只在看门狗作业里落）刷 50 遍，读的人
             # 只会把它们当成背景噪音，真出问题时反而看不见。
             echo "页面读数复核通过（$(printf '%s\n' "$OUT" | grep -Eo 'PROBLEMS=[0-9]+ WARNINGS=[0-9]+' | tail -1)；常驻 warning 明细见看门狗作业）"
+            # 开着的告警单 = 当前有问题。关单只有看门狗作业会做，而它的定时事件
+            # 可能连日不交付，故障恢复后工单就会一直挂在册。读数已恢复且仍有
+            # 在册告警时唤起看门狗完成关单；由看门狗自身触发的对账不再回派，
+            # 避免对账→看门狗→对账自激。
+            if [ "$TRIGGER_EVENT" = "workflow_run" ] && [ "$UPSTREAM_RUN" = "看门狗（停更告警）" ]; then
+              exit 0
+            fi
+            OPEN_ALERTS=$(gh issue list --state open --label data-alert --limit 100 --json number --jq 'length' 2>/dev/null || echo 0)
+            if [ "$OPEN_ALERTS" -gt 0 ] 2>/dev/null; then
+              gh workflow run watchdog.yml -f reason="reconcile 页面读数复核已恢复，关闭在册告警" || \
+                echo "::warning::看门狗派发失败，在册告警暂未关闭，下一轮对账重试"
+            fi
             exit 0
           fi
           printf '%s\n' "$OUT"
