@@ -58,6 +58,22 @@ class IndependentEquityTests(unittest.TestCase):
         self.assertAlmostEqual(result['stats']['strategy'],.32)
         self.assertAlmostEqual(result['today']['pct'],144/132-1)
 
+    def test_vendor_close_drift_bridges_the_anchor_but_a_unit_change_does_not(self):
+        anchor=copy.deepcopy(self.anchor);anchor['equity']['position'][0]['last_raw']=120.02
+        result=calculate_equity(anchor,self.quotes,self.prices,self.calendar)
+        self.assertAlmostEqual(result['stats']['strategy'],.44)
+        anchor['equity']['position'][0]['last_raw']=121.2
+        with self.assertRaisesRegex(ValueError,'cannot bridge stored anchor: X'):
+            calculate_equity(anchor,self.quotes,self.prices,self.calendar)
+
+    def test_previous_close_drift_without_distribution_needs_no_proof_but_a_declared_one_does(self):
+        self.quotes['quotes']['X']['pc']=131.98
+        result=calculate_equity(self.anchor,self.quotes,self.prices,self.calendar)
+        self.assertAlmostEqual(result['stats']['strategy'],.44)
+        with self.assertRaisesRegex(ValueError,'disagrees with declared cash'):
+            calculate_equity(self.anchor,self.quotes,self.prices,self.calendar,
+                             {'X':{'2026-11-04':{'amount':1.}}})
+
     def test_mismatched_official_or_curve_cannot_seed_anchor(self):
         invalid=copy.deepcopy(self.anchor);invalid['equity']['stats']['strategy']=float('nan')
         with self.assertRaises(ValueError):validate_anchor(invalid)

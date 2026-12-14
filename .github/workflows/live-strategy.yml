@@ -51,6 +51,7 @@ jobs:
       cancel-in-progress: false
     outputs:
       computed: ${{ steps.compute.outcome == 'success' }}
+      closing: ${{ steps.compute.outputs.closing }}
     env:
       SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
     steps:
@@ -122,4 +123,7 @@ jobs:
       GH_TOKEN: ${{ github.token }}
     steps:
       - name: 同步已结算的净值与排名
-        run: gh workflow run db-sync.yml --repo "$GITHUB_REPOSITORY" -f targets=turso
+        # 定时事件不保证交付：收盘结果算完后由本步追平 Neon 冷备，盘中只推 Turso。
+        env:
+          TARGETS: ${{ needs.equity.outputs.closing == 'true' && 'turso,neon' || 'turso' }}
+        run: gh workflow run db-sync.yml --repo "$GITHUB_REPOSITORY" -f targets="$TARGETS"

@@ -55,6 +55,15 @@ class ClosingReconcileTest(unittest.TestCase):
         self.assertEqual(p["NEM"]["raw"][SESSION], 118.00)
         self.assertIn("双源均不吻合", notes[0])
 
+    @patch.object(ls, "fetch_daily_yahoo",
+                  return_value={"raw": {SESSION: 120.93}, "adjusted": {SESSION: 120.93}})
+    def test_vendor_drift_confirms_the_sealed_snapshot_value(self, _fetch):
+        p, notes = ls.reconcile_closing_prices(prices(), QUOTES, ["NEM"])
+        self.assertEqual(p["NEM"]["raw"][SESSION], 120.91)
+        self.assertEqual(p["NEM"]["adjusted"][SESSION], 120.91)
+        self.assertEqual(p["NEM"]["evidence"]["closing_cross_check"]["verified"], 120.93)
+        self.assertEqual(len(notes), 1)
+
     @patch.object(ls, "fetch_daily_yahoo", side_effect=RuntimeError("offline"))
     def test_unreachable_independent_source_keeps_original(self, _fetch):
         p, notes = ls.reconcile_closing_prices(prices(), QUOTES, ["NEM"])

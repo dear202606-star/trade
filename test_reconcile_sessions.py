@@ -66,6 +66,14 @@ class EvaluateTests(unittest.TestCase):
                           CAL, quotes("2026-11-09", "2026-11-09T21:17:00Z"))
         self.assertFalse(got["need_action"])
 
+    def test_expired_closing_snapshot_is_refreshed_as_soon_as_the_banner_can_show(self):
+        """页面在开盘 20 分钟后提示超时，对账必须从同一时点起补采盘中快照。"""
+        for minute, due in ((45, False), (50, True), (55, True)):
+            got = rs.evaluate(dt.datetime.fromisoformat("2026-11-10T14:%02d:00+00:00" % minute),
+                              CAL, quotes("2026-11-09", "2026-11-09T21:17:00Z"))
+            self.assertEqual(got["need_action"], due, minute)
+            if due:self.assertEqual(got["mode"], "intraday")
+
     def test_after_close_intraday_snapshot_requires_closing_version(self):
         got = rs.evaluate(dt.datetime.fromisoformat("2026-11-10T22:00:00+00:00"),
                           CAL, quotes("2026-11-10", "2026-11-10T20:00:00Z", True))

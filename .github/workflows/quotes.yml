@@ -167,8 +167,9 @@ jobs:
         # 两条独立的 schedule 都可能被 GitHub 延迟或丢弃，于是出现「主库已
         # 更新、页面读的 Turso 仍旧」的停更。改为**每一次采集成功都立即派发**
         # 同步，把「采集 → 同步」变成严格顺序链，定时同步降级为纯兜底。
-        # 只有「定时收盘」才唤醒 Neon（免费额度每工作日仅一次）；盘中与补采
-        # 即便复用 closing 任务，也只推 Turso，绝不误唤醒 Neon。
+        # 2026-12-14：定时事件连日不交付时 Neon 冷备永远没人追平，改为每场收盘
+        # 采集（含对账补采，每场有派发上限）都同步 Neon；盘中仍只推 Turso。
+        # 净值算完后在线净值工作流会对齐后的整批再同步一次 Neon。
         # 派发失败不把成功采集判成失败（否则下游 workflow_run 会误判），
         # 由 reconcile.yml 的独立对账在下一轮补齐。
         if: success() && steps.refresh.outcome == 'success'
@@ -188,7 +189,7 @@ jobs:
             gh workflow run live-strategy.yml -f source=quotes || \
               echo "::warning::在线净值接力派发失败，由场次对账的输出对账兜底重算"
           fi
-          if [ "$TASK" = "closing" ] && [ "$EVENT" = "schedule" ]; then
+          if [ "$TASK" = "closing" ]; then
             gh workflow run db-sync.yml -f targets=turso,neon || \
               echo "::warning::备库同步派发失败，场次对账将在下一轮兜底"
           else

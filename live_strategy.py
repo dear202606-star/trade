@@ -5,6 +5,7 @@ import datetime as dt
 import hashlib
 import json
 import math
+import os
 import time
 from concurrent.futures import ThreadPoolExecutor,as_completed
 from pathlib import Path
@@ -236,6 +237,12 @@ def close_enough(a,b):
     return abs(positive(a)-positive(b))<=max(.0011,abs(b)*1e-8)
 
 
+def same_price(a,b):
+    """Cross-vendor envelope for one printed close; a split or wrong series never fits."""
+    from prepare_live_ranking import splice_raw_ok
+    return splice_raw_ok(positive(a),positive(b))
+
+
 def reconcile_closing_prices(prices,quotes,symbols):
     """收盘后逐标的用独立源复核主源当日收盘价，修掉单源数据污染导致的整口径停更。
 
@@ -260,19 +267,20 @@ def reconcile_closing_prices(prices,quotes,symbols):
             alt=fetch_daily_yahoo(symbol,min(raw),end)
         except Exception as exc:
             repairs.append(symbol+': 独立源不可达 '+type(exc).__name__);continue
-        if end not in alt['raw'] or not close_enough(alt['raw'][end],expected):
+        if end not in alt['raw'] or not same_price(alt['raw'][end],expected):
             repairs.append(symbol+': 双源均不吻合，交由原对账拒绝');continue
         adjusted=source.setdefault('adjusted',{})
         ratio=(adjusted.get(end) or raw[end])/raw[end]   # 保留主源复权比例，避免破坏连续性
         prior=raw[end]
-        raw[end]=alt['raw'][end]
-        adjusted[end]=alt['raw'][end]*ratio
+        # The sealed quote snapshot is the published close; the independent source only confirms it.
+        raw[end]=positive(expected)
+        adjusted[end]=expected*ratio
         source.setdefault('evidence',{})['closing_cross_check']={
             'source':'yahoo','session':end,'expected':expected,
             'primary':prior,'verified':alt['raw'][end],
             'reason':'primary daily close disagrees with sealed quote snapshot'}
-        repairs.append('%s: 主源 %.4f → 独立源 %.4f（已核验）'%
-                       (symbol,prior,alt['raw'][end]))
+        repairs.append('%s: 主源 %.4f → 快照 %.4f（独立源 %.4f 已核验）'%
+                       (symbol,prior,expected,alt['raw'][end]))
     return prices,repairs
 
 
@@ -378,10 +386,14 @@ def calculate_equity(anchor,quotes,prices,calendar,cash_proofs=None):
         if not required<=set(raw):raise ValueError('Missing required daily prices: '+symbol)
         if not close_enough(raw[previous],q['pc']):
             factor=(adj[end]/raw[end])/(adj[previous]/raw[previous])
-            check_adjustment(symbol,end,raw[previous],raw[end],factor,cash_proofs or {})
-            proof=(cash_proofs or {}).get(symbol,{}).get(end)
-            if not close_enough(q['pc'],raw[previous]-proof['amount']):
-                raise ValueError('Previous close disagrees: '+symbol)
+            if (abs(factor-1)<=1e-6 and (symbol not in (cash_proofs or {})
+                    or end not in cash_proofs[symbol]) and same_price(raw[previous],q['pc'])):
+                pass   # provider closing convention drift; no distribution on the session
+            else:
+                check_adjustment(symbol,end,raw[previous],raw[end],factor,cash_proofs or {})
+                proof=(cash_proofs or {}).get(symbol,{}).get(end)
+                if not close_enough(q['pc'],raw[previous]-proof['amount']):
+                    raise ValueError('Previous close disagrees: '+symbol)
         if not quotes.get('intraday') and not close_enough(raw[end],q['p']):
             raise ValueError('Closing quote disagrees: '+symbol)
         # An unreviewed unit change must not be hidden in a source adjustment.
@@ -391,7 +403,8 @@ def calculate_equity(anchor,quotes,prices,calendar,cash_proofs=None):
             if abs(factor-1)>.0001:
                 check_adjustment(symbol,after,raw[before],raw[after],factor,cash_proofs or {})
     for p in equity['position']:
-        if not close_enough(prices[p['ticker']]['raw'][start],p['last_raw']):
+        # Daily vendors publish closes that differ by a few cents; only a unit change blocks bridging.
+        if not same_price(prices[p['ticker']]['raw'][start],p['last_raw']):
             raise ValueError('Source cannot bridge stored anchor: '+p['ticker'])
     def value(symbol,day):
         source=prices[symbol]
@@ -560,6 +573,9 @@ def run_equity():
         except Exception as exc:failures.append(variant+': '+str(exc))
     if failures:raise RuntimeError('Independent account failures: '+'; '.join(failures))
     run_guard.mark_done('equity',quotes)
+    if not quotes.get('intraday') and os.environ.get('GITHUB_OUTPUT'):
+        # A settled result is the moment the replicas can hold one complete closing snapshot.
+        with open(os.environ['GITHUB_OUTPUT'],'a') as handle:handle.write('closing=true\n')
 
 
 if __name__=='__main__':

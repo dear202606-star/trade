@@ -43,7 +43,10 @@ SITE_CLOUD = "https://dear202606-star.github.io/trade/data/cloud.json"
 # 超过这个时数再去补采只会撞上已被改写的前收价字段。
 MAX_BACKFILL_HOURS = 20
 # 开盘后多久才认为「当日盘中快照本应存在」，避免把正常排队延迟误判成故障。
-INTRADAY_GRACE_MIN = 35
+# 与 market_calendar.source_deadline（开盘 + 20 分钟）同口径：上一份收盘快照
+# 一过期页面就提示超时，对账必须在同一时点起要求补采，否则每场开盘后
+# 必然先出现一段「行情更新超时」。GitHub 排队延迟只会多一次幂等补采。
+INTRADAY_GRACE_MIN = 20
 # 2026-11-12：盘中报价的业务时间戳最长允许落后多久。
 # 旧逻辑盘中只问「当日有没有快照」，有就判「已在线」。而 egress freeze
 # 档会把每 30 分钟的定时采集整批 skip（run 仍报 success），11-11 15:21
