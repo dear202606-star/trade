@@ -180,13 +180,18 @@ jobs:
             fi
             OPEN_ALERTS=$(gh issue list --state open --label data-alert --limit 100 --json number --jq 'length' 2>/dev/null || echo 0)
             if [ "$OPEN_ALERTS" -gt 0 ] 2>/dev/null; then
-              # 看门狗按 20 分钟行情时效判定，快照偏旧时唤起只会再红一次；等下一拍。
+              # 快照新鲜时看门狗才能通过并关单；各拍上快照年龄多在 20/40 分钟，
+              # 所以另允许每 45 分钟唤起一次：它发现行情偏旧会自愈补采，
+              # 之后的下一拍快照新鲜即可关单。由看门狗自身触发的对账不回派。
               AGE_MIN=$(python3 -c 'import datetime as dt,watchdog_site_check as w;q=w.load()["datasets"].get("quotes") or {};t=dt.datetime.fromisoformat(str(q.get("ts")).replace("Z","+00:00"));print(int((dt.datetime.now(dt.timezone.utc)-t).total_seconds()//60))' 2>/dev/null || echo 999)
-              if [ "$AGE_MIN" -le 18 ] 2>/dev/null; then
+              LAST=$(gh run list --workflow watchdog.yml --limit 6 --json startedAt,status --jq '[.[]|select(.status=="completed")][0].startedAt // empty' 2>/dev/null)
+              LAST_EPOCH=$(date -u -d "$LAST" +%s 2>/dev/null || echo 0)
+              WATCH_AGE_MIN=$(( ( $(date -u +%s) - ${LAST_EPOCH:-0} ) / 60 ))
+              if [ "$AGE_MIN" -le 18 ] 2>/dev/null || [ "$WATCH_AGE_MIN" -ge 45 ]; then
                 gh workflow run watchdog.yml -f reason="reconcile 页面读数复核已恢复，关闭在册告警" || \
                   echo "::warning::看门狗派发失败，在册告警暂未关闭，下一轮对账重试"
               else
-                echo "在册告警待关：行情快照已 ${AGE_MIN} 分钟，等快照新鲜的一拍再唤起看门狗关单"
+                echo "在册告警待关：行情快照已 ${AGE_MIN} 分钟，看门狗 ${WATCH_AGE_MIN} 分钟前运行过，暂不唤起"
               fi
             fi
             exit 0
