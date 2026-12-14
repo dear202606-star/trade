@@ -180,8 +180,14 @@ jobs:
             fi
             OPEN_ALERTS=$(gh issue list --state open --label data-alert --limit 100 --json number --jq 'length' 2>/dev/null || echo 0)
             if [ "$OPEN_ALERTS" -gt 0 ] 2>/dev/null; then
-              gh workflow run watchdog.yml -f reason="reconcile 页面读数复核已恢复，关闭在册告警" || \
-                echo "::warning::看门狗派发失败，在册告警暂未关闭，下一轮对账重试"
+              # 看门狗按 20 分钟行情时效判定，快照偏旧时唤起只会再红一次；等下一拍。
+              AGE_MIN=$(python3 -c 'import datetime as dt,watchdog_site_check as w;q=w.load()["datasets"].get("quotes") or {};t=dt.datetime.fromisoformat(str(q.get("ts")).replace("Z","+00:00"));print(int((dt.datetime.now(dt.timezone.utc)-t).total_seconds()//60))' 2>/dev/null || echo 999)
+              if [ "$AGE_MIN" -le 18 ] 2>/dev/null; then
+                gh workflow run watchdog.yml -f reason="reconcile 页面读数复核已恢复，关闭在册告警" || \
+                  echo "::warning::看门狗派发失败，在册告警暂未关闭，下一轮对账重试"
+              else
+                echo "在册告警待关：行情快照已 ${AGE_MIN} 分钟，等快照新鲜的一拍再唤起看门狗关单"
+              fi
             fi
             exit 0
           fi

@@ -33,12 +33,15 @@ def quote_problems(row, heartbeat, calendar, now, *, closing_only=False):
     if closing_only:
         from trading_window import due_close
         close = due_close(now, calendar.body)
-        if not close or payload.get('intraday') is not False:
-            problems.append('有效收盘行情缺失')
-        else:
-            minimum = close['close']
-            if str(payload.get('session') or '') < close['session']:
-                problems.append('行情停更：最新收盘场次缺失')
+        # An open session legitimately replaces the previous closing snapshot.
+        if close and state.get('open') and now>=state['open'] and state['session'].isoformat()>close['session']:close=None
+        if close:
+            if payload.get('intraday') is not False:
+                problems.append('有效收盘行情缺失')
+            else:
+                minimum = close['close']
+                if str(payload.get('session') or '') < close['session']:
+                    problems.append('行情停更：最新收盘场次缺失')
     if payload.get('calendar_sha256')!=calendar.sha:
         problems.append('报价日历版本与在线核验版本不一致')
     if source>now+dt.timedelta(minutes=5):problems.append('报价源时间来自未来')

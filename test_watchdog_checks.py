@@ -69,6 +69,18 @@ class OnlineQuoteMonitorTests(unittest.TestCase):
         args=self.snapshot('2026-11-25T21:00:00Z','2026-11-25','2026-11-24','2026-11-25T21:05:00Z')
         self.assertEqual(quote_problems(*args,dt.datetime(2026,11,26,18,tzinfo=dt.timezone.utc)),[])
 
+    def test_open_session_accepts_a_fresh_intraday_snapshot_but_not_a_stale_one(self):
+        now=dt.datetime(2026,11,3,16,tzinfo=dt.timezone.utc)
+        args=self.snapshot('2026-11-03T15:55:00Z','2026-11-03','2026-11-02','2026-11-03T15:59:00Z')
+        self.assertEqual(quote_problems(*args,now,closing_only=True),[])
+        args=self.snapshot('2026-11-03T15:30:00Z','2026-11-03','2026-11-02','2026-11-03T15:59:00Z')
+        self.assertIn('报价未达到交易所应有时点',quote_problems(*args,now,closing_only=True))
+        args=self.snapshot('2026-11-02T21:00:00Z','2026-11-02','2026-10-30','2026-11-03T15:59:00Z')
+        self.assertIn('报价未达到交易所应有时点',quote_problems(*args,now,closing_only=True))
+        # 收盘后线上仍挂盘中版：没有被开盘覆盖的理由，必须报缺收盘快照。
+        args=self.snapshot('2026-11-03T20:00:00Z','2026-11-03','2026-11-02','2026-11-03T20:05:00Z')
+        self.assertIn('有效收盘行情缺失',quote_problems(*args,dt.datetime(2026,11,4,2,tzinfo=dt.timezone.utc),closing_only=True))
+
     def test_stale_source_and_stale_worker_are_independent_failures(self):
         now=dt.datetime(2026,11,3,16,tzinfo=dt.timezone.utc)
         args=self.snapshot('2026-11-02T21:00:00Z','2026-11-02','2026-10-30','2026-11-03T15:59:00Z')
