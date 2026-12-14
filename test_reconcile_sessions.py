@@ -49,12 +49,19 @@ class EvaluateTests(unittest.TestCase):
         self.assertEqual(got["expected_session"], "2026-11-11")
         self.assertIn("未刷新", got["reason"])
 
-    def test_stale_boundary_is_exactly_forty_minutes(self):
+    def test_stale_boundary_is_exactly_thirty_five_minutes(self):
         now = dt.datetime.fromisoformat("2026-11-10T15:30:00+00:00")
-        fresh = rs.evaluate(now, CAL, quotes("2026-11-10", "2026-11-10T14:51:00Z", True))
-        stale = rs.evaluate(now, CAL, quotes("2026-11-10", "2026-11-10T14:49:00Z", True))
+        fresh = rs.evaluate(now, CAL, quotes("2026-11-10", "2026-11-10T14:56:00Z", True))
+        stale = rs.evaluate(now, CAL, quotes("2026-11-10", "2026-11-10T14:54:00Z", True))
         self.assertFalse(fresh["need_action"])
         self.assertTrue(stale["need_action"])
+
+    def test_heartbeat_only_schedule_keeps_intraday_refresh_within_forty_minutes(self):
+        """定时采集不交付、只靠 20 分钟一拍的对账时，40 分钟那一拍必须补采。"""
+        snapshot = quotes("2026-11-10", "2026-11-10T15:00:30Z", True)
+        for clock, due in (("15:20:01", False), ("15:40:01", True)):
+            got = rs.evaluate(dt.datetime.fromisoformat("2026-11-10T" + clock + "+00:00"), CAL, snapshot)
+            self.assertEqual(got["need_action"], due, clock)
 
     def test_future_timestamp_does_not_loop(self):
         got = rs.evaluate(dt.datetime.fromisoformat("2026-11-10T15:30:00+00:00"),
