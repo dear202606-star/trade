@@ -112,14 +112,16 @@ def read_contexts(cursor,year,session,phase,dates,initial=False):
 
 
 def calculate(variant,q,pool,sectors,members,reviews,contexts,initial,terms,reference_version,
-              quarantined=frozenset()):
+              quarantined=frozenset(),not_trading=frozenset()):
     rows=[];bounded=[];excluded=[];audit=[]
     session=q['session'];year=int(session[:4]);base=str(year-1)+'-12-31'
     # 隔离标的缺席本场排名，但必须留在 excluded 台账里可审计；绝不静默消失。
     selected_pool={s for s in pool if s not in quarantined and
                    (variant=='A' or continuous_member(s,session,members,reviews))}
     for symbol in sorted(pool & set(quarantined)):
-        excluded.append({'ticker':symbol,'reason':'ranking_input_collection_failed'})
+        excluded.append({'ticker':symbol,
+                         'reason':'not_trading_this_session' if symbol in not_trading
+                         else 'ranking_input_collection_failed'})
     # 观测性：把「跨源精度漂移」与「真正阻断的错价」分开统计。
     # 只看首个标的的报错无法区分零星精度差与整批基准漂移。
     drifts=[];blocking=[]
@@ -225,6 +227,7 @@ def run():
     if not verified:
         raise ValueError("Current ranking inputs failed verification; retry the next snapshot")
     quarantine={entry['symbol'] for entry in quarantined}
+    not_trading={entry['symbol'] for entry in quarantined if entry.get('not_trading')}
     if quarantine:
         print('RANKING_INPUT_QUARANTINED',json.dumps(quarantined,ensure_ascii=False),flush=True)
     pool,sectors,version=db_ref.load_market_reference(q['session'])
@@ -258,7 +261,7 @@ def run():
                          % sorted(pool - quarantine - set(contexts)))
     for variant in ('A','B'):
         payload,evidence=calculate(variant,q,pool,sectors,members,reviews,
-                                   contexts,initial,terms,version,quarantine)
+                                   contexts,initial,terms,version,quarantine,not_trading)
         store(variant,'preview',q,payload,evidence)
         print(variant,'preview',[(r['ticker'],round(100*r['ytd'],3)) for r in payload['top']],
               'pool',payload['universe'],'bounded',len(evidence['bounded_non_winners']),flush=True)

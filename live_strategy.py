@@ -142,8 +142,10 @@ def fetch_daily_yahoo(symbol,start,end):
         else:url=(tpl%yahoo_symbol)+tail
         try:
             response=requests.get(url,headers={'User-Agent':'Mozilla/5.0'},timeout=35)
-            response.raise_for_status();payload=_yahoo_payload(response,name)
-            if not (payload.get('chart') or {}).get('result'):
+            response.raise_for_status()
+            try:payload=_yahoo_payload(response,name)
+            except ValueError:payload=None
+            if not isinstance(payload,dict) or not (payload.get('chart') or {}).get('result'):
                 raise RuntimeError('Yahoo chart has no result: '+symbol)
             raw,adjusted=parse_daily_yahoo(payload,symbol,start,end)
             return {'raw':raw,'adjusted':adjusted,'provider':'yahoo',
@@ -241,6 +243,34 @@ def same_price(a,b):
     """Cross-vendor envelope for one printed close; a split or wrong series never fits."""
     from prepare_live_ranking import splice_raw_ok
     return splice_raw_ok(positive(a),positive(b))
+
+
+def apply_quote_dividend(source,previous_session,session,pc):
+    """Rebase a daily series for a cash distribution the vendor has not applied yet.
+
+    The sealed quote follows exchange convention: on an ex-dividend session its
+    previous close is already reduced by the distribution. A fallback vendor can
+    publish the session's bars before rebasing its adjusted closes, so neither
+    its raw nor its adjusted previous close matches the quote. The amount is
+    the difference between those two independently sealed numbers; nothing
+    else is inferred, and an amount that is not an ordinary distribution
+    (zero, negative, below half a cent, above 10%) leaves the series untouched
+    for the caller's own rejection. Earlier bars drop by the same cash amount,
+    exactly as the primary vendor's adjusted series does, so the incremental
+    splice evidence recognises the re-base.
+    """
+    raw,adjusted=source['raw'],source['adjusted']
+    if previous_session not in raw or previous_session not in adjusted:return False
+    try:
+        previous=float(raw[previous_session]);amount=previous-float(pc)
+    except (TypeError,ValueError):return False
+    if not .005<=amount<=.1*previous:return False
+    for day in adjusted:
+        if day<session:adjusted[day]=float(adjusted[day])-amount
+    source.setdefault('evidence',{})['quote_dividend']={
+        'ex_date':session,'amount':amount,'raw_previous_close':previous,
+        'quote_previous_close':float(pc),'verified_by':'sealed_quote_snapshot_pc'}
+    return True
 
 
 def reconcile_closing_prices(prices,quotes,symbols):
@@ -390,6 +420,8 @@ def calculate_equity(anchor,quotes,prices,calendar,cash_proofs=None):
                     or end not in cash_proofs[symbol]) and same_price(raw[previous],q['pc'])):
                 pass   # provider closing convention drift; no distribution on the session
             else:
+                if abs(factor-1)<=1e-6 and apply_quote_dividend(source,previous,end,q['pc']):
+                    factor=(adj[end]/raw[end])/(adj[previous]/raw[previous])
                 check_adjustment(symbol,end,raw[previous],raw[end],factor,cash_proofs or {})
                 proof=(cash_proofs or {}).get(symbol,{}).get(end)
                 if not close_enough(q['pc'],raw[previous]-proof['amount']):
@@ -400,7 +432,11 @@ def calculate_equity(anchor,quotes,prices,calendar,cash_proofs=None):
         days=sorted(required)
         for before,after in zip(days,days[1:]):
             factor=(adj[after]/raw[after])/(adj[before]/raw[before])
-            if abs(factor-1)>.0001:
+            # A vendor that subtracts cash keeps raw-adjusted equal on every
+            # day before an ex-date; the ratio alone then wobbles with the
+            # price move. No change in that cash difference means no event.
+            cash_gap=abs((raw[before]-adj[before])-(raw[after]-adj[after]))
+            if abs(factor-1)>.0001 and cash_gap>.0001*min(raw[before],raw[after]):
                 check_adjustment(symbol,after,raw[before],raw[after],factor,cash_proofs or {})
     for p in equity['position']:
         # Daily vendors publish closes that differ by a few cents; only a unit change blocks bridging.

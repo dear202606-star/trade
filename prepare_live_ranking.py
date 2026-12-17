@@ -11,7 +11,7 @@ import db_ref
 import db_sources
 import live_quotes
 import market_calendar
-from live_strategy import fetch_daily_resilient,sha,close_enough
+from live_strategy import fetch_daily_resilient,sha,close_enough,apply_quote_dividend
 
 
 # FDXF/HONA/SPY 是收益基准，缺输入必须整批 fail-closed。
@@ -241,6 +241,35 @@ def directory(connection,path=None):
     connection.commit();return body
 
 
+def traded_this_session(quote,symbol,error):
+    """A failed fetch is only excused when the quote vendor saw no trade either."""
+    return quote is not None or symbol in REQUIRED_RANKING_INPUTS or 'identity' in error
+
+
+def settled_previous_close(data,quote,previous_session,session,phase,symbol):
+    """Return the settled previous close pair or reject; never relax the close."""
+    # 2026-11-06：除息日供应商的「昨收」是除息调整后口径（实测 SYF
+    # 2026-11-05 除息：raw 前收 76.03、前复权前收 74.69、实时 pc=74.69）。
+    # 因此 pc 允许匹配 raw 前收（普通日）或前复权前收（除息日）——
+    # 两者来自同一供应商自身的序列，均需通过 close_enough 容差。
+    prev_raw=data['raw'].get(previous_session)
+    prev_adj=data['adjusted'].get(previous_session)
+    settled=((prev_raw is not None and close_enough(prev_raw,quote['pc']))
+             or (prev_adj is not None and close_enough(prev_adj,quote['pc'])))
+    # 备用源会先发布当日 bar、稍后才复权（2026-12-14 五只同日除息：新浪
+    # 前收已下调，Yahoo 复权前收未动），按快照里的现金差额补上。
+    if not settled and apply_quote_dividend(data,previous_session,session,quote['pc']):
+        prev_adj=data['adjusted'].get(previous_session)
+        settled=prev_adj is not None and close_enough(prev_adj,quote['pc'])
+    if not settled:
+        raise ValueError('Previous close not settled; retry collection: '+symbol)
+    if session not in data['raw'] or session not in data['adjusted']:
+        raise ValueError('Session raw/adjusted pair unavailable; retry collection: '+symbol)
+    if phase=='close' and not close_enough(data['raw'][session],quote['p']):
+        raise ValueError('Closing bar not settled; retry collection: '+symbol)
+    return prev_raw,prev_adj
+
+
 def ranking_input_outcome(errors,quarantined):
     """Decide whether the batch may publish, applying the systemic-failure cap.
 
@@ -249,9 +278,14 @@ def ranking_input_outcome(errors,quarantined):
     calendar misalignment, identity contamination) and the whole batch fails
     closed again, exactly as before 2026-11-21.
     """
-    if len(quarantined)>MAX_QUARANTINED_RANKING_INPUTS:
+    if len(unexplained(quarantined))>MAX_QUARANTINED_RANKING_INPUTS:
         return False,errors+quarantined,[]
     return not errors,errors,quarantined
+
+
+def unexplained(quarantined):
+    """A security that did not trade is evidenced by two vendors, not a fault."""
+    return [entry for entry in quarantined if not entry.get('not_trading')]
 
 
 def prepare(path=None, *, snapshot=None):
@@ -285,7 +319,7 @@ def prepare(path=None, *, snapshot=None):
                 where base_year=%s and session<%s and phase='close'
                 order by symbol,session desc,created_at desc''',(year,session))
             prior={s:(p,h) for s,p,h in cursor.fetchall()}
-        errors=[];quarantined=[];success=0;pending=[]
+        errors=[];quarantined=[];not_trading=[];success=0;pending=[]
         def flush():
             nonlocal success
             if not pending:return
@@ -308,33 +342,33 @@ def prepare(path=None, *, snapshot=None):
             # fail-closed，只有网络与目录身份不匹配会切换。
             def fetch_window(start):
                 return fetch_daily_resilient(provider_symbol,market,start,session)
-            data=fetch_window(begin)
-            # 低流动性证券（如 SKYD_WS 分拆权证）在衔接日可能无成交，新窗口
-            # 里就没有 begin 这根 bar。往前扩 20 个自然日重取一次，让新旧
-            # 序列至少有一个共同交易日可作拼接锚点；只影响确有缺口的标的。
-            if previous and begin not in data['raw']:
-                wide=max(base,(dt.date.fromisoformat(begin)-dt.timedelta(days=20)).isoformat())
-                data=fetch_window(wide)
-                data['splice_window']={'requested':begin,'used':wide,
-                                       'reason':'no bar on splice begin'}
             quote=q['quotes'].get(symbol)
+            try:
+                data=fetch_window(begin)
+                # 低流动性证券（如 SKYD_WS 分拆权证）在衔接日可能无成交，新窗口
+                # 里就没有 begin 这根 bar。往前扩 20 个自然日重取一次，让新旧
+                # 序列至少有一个共同交易日可作拼接锚点；只影响确有缺口的标的。
+                if previous and begin not in data['raw']:
+                    wide=max(base,(dt.date.fromisoformat(begin)-dt.timedelta(days=20)).isoformat())
+                    data=fetch_window(wide)
+                    data['splice_window']={'requested':begin,'used':wide,
+                                           'reason':'no bar on splice begin'}
+            except ValueError as exc:
+                if traded_this_session(quote,symbol,str(exc)):raise
+                data=None
+            if data is not None and not traded_this_session(quote,symbol,'') and (
+                    session not in data['raw'] or session not in data['adjusted']):data=None
+            if data is None:
+                # 行情快照里没有它本场的成交，日线源也交不出本场 bar：两个独立
+                # 来源都说明它本场未交易（停牌/退市，2026-12 TECH、AES）。有双重
+                # 证据，不是采集故障，不占隔离名额。
+                not_trading.append({'symbol':symbol,'not_trading':True,
+                                    'reason':'no session quote and no session bar'})
+                return None
             prev_raw=prev_adj=None
             if quote:
-                previous_session=q['previous_session']
-                # 2026-11-06：除息日供应商的「昨收」是除息调整后口径（实测 SYF
-                # 2026-11-05 除息：raw 前收 76.03、前复权前收 74.69、实时 pc=74.69）。
-                # 因此 pc 允许匹配 raw 前收（普通日）或前复权前收（除息日）——
-                # 两者来自同一供应商自身的序列，均需通过 close_enough 容差。
-                prev_raw=data['raw'].get(previous_session)
-                prev_adj=data['adjusted'].get(previous_session)
-                settled=((prev_raw is not None and close_enough(prev_raw,quote['pc']))
-                         or (prev_adj is not None and close_enough(prev_adj,quote['pc'])))
-                if not settled:
-                    raise ValueError('Previous close not settled; retry collection: '+symbol)
-                if session not in data['raw'] or session not in data['adjusted']:
-                    raise ValueError('Session raw/adjusted pair unavailable; retry collection: '+symbol)
-                if phase=='close' and not close_enough(data['raw'][session],quote['p']):
-                    raise ValueError('Closing bar not settled; retry collection: '+symbol)
+                prev_raw,prev_adj=settled_previous_close(
+                    data,quote,q['previous_session'],session,phase,symbol)
             if symbol in DERIVED_RANKING_INPUTS and (session not in data['raw'] or session not in data['adjusted']):
                 raise ValueError('Derived current-session input unavailable; retry collection: '+symbol)
             body={'symbol':symbol,'provider_symbol':provider_symbol,'market':market,
@@ -385,6 +419,7 @@ def prepare(path=None, *, snapshot=None):
                 symbol=tasks[future]
                 try:
                     body=future.result()
+                    if body is None:continue
                 except Exception as exc:
                     entry={'symbol':symbol,'error':str(exc)[:160]}
                     # 收益基准失败必须整批失败；成分股与派生权证点隔离，避免
@@ -398,7 +433,7 @@ def prepare(path=None, *, snapshot=None):
         flush()
         # 基准必须齐全；普通成分股和派生权证点按隔离上限处理。隔离规模一旦
         # 超过阈值即视为系统性故障，重新整批 fail-closed。
-        ok,errors,quarantined=ranking_input_outcome(errors,quarantined)
+        ok,errors,quarantined=ranking_input_outcome(errors,not_trading+quarantined)
         summary={'session':session,'requested':len(targets),'stored':success,
                  'already_online':len(done),'errors':errors,
                  'quarantined':quarantined}
