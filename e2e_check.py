@@ -381,7 +381,7 @@ def main():
             bad("行情快照缺少 ts，无法校验新鲜度")
 
     if pv:
-        # 与前端 DSH.previewCurrent / 备库同步 settled_outputs_match 同一判据：
+        # 与前端 DSH.previewCurrent 同一判据：
         # 收盘场次的预览必须跟本场报价同场次、同版本。2026-11-20 SNDK 拆股让
         # 预览停在 11-18 而报价已到 11-20，页面右上角在动、下面的策略板却是旧的，
         # 而 E2E 当时完全没有取过 preview，所以一直是绿的。

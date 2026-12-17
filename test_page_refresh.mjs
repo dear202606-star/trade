@@ -51,6 +51,20 @@ test('unchanged quotes still refresh dependent artifacts and recheck deadlines',
   assert.equal(p.calls.some(n=>['b/curve','b/strategy_history','name_zh'].includes(n)),false);
 });
 
+test('a verified quote ahead of the results is shown with the results last verified',async()=>{
+  let version='close15';
+  const p=page(name=>name==='quotes'?{ts:'2026-12-16T21:17:00Z',version,intraday:false,session:'2026-12-16'}:
+    name.endsWith('equity')?{quote_version:'close15',last_session:'20261215',position:[{}],stats:{strategy:1}}:
+    name.endsWith('preview')?{quote_version:'close15',session:'2026-12-15',top:[]}:{official:[{}]});
+  await p.api.loadVariant(true);
+  assert.equal(p.api.state().Q.version,'close15');
+  version='close16';
+  await p.api.loadVariant(true);
+  assert.equal(p.api.state().Q.version,'close16');
+  assert.equal(p.api.state().EQ.quote_version,'close15');
+  assert.equal(p.api.state().PV.quote_version,'close15');
+});
+
 test('an open dashboard does not fetch outside the closing window',async()=>{
   const p=page(()=>null,{windowOpen:false});
   p.api.startAutoRefresh();

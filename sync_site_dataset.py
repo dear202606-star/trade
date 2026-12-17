@@ -288,35 +288,6 @@ def build_rows(datasets, meta):
     return rows
 
 
-def settled_outputs_match(datasets):
-    q = datasets["quotes"]
-    session, version = q.get("session"), q.get("version")
-    if not isinstance(session, str) or not session or not version or q.get("intraday") is not False:
-        return False
-    for key in ("equity", "b/equity", "preview", "b/preview"):
-        result = datasets[key]
-        result_session = (result.get("last_session") or "") if key.endswith("equity") else result.get("session")
-        if (str(result_session).replace("-", "") != session.replace("-", "") or
-                result.get("quote_version") != version):
-            return False
-    return True
-
-
-def keys_to_hold_back(datasets):
-    """未对齐时要扣下的 key。收盘整批 fail-closed；盘中只扣收益数据、放行报价。
-
-    2026-11-17：盘中 quotes 是独立可信的实时快照；净值/预览是收盘产物，
-    版本没对齐必须扣下避免把错配收益当真。旧逻辑连报价一起挡掉，导致
-    盘中数据永远推不到访客实际读的备库、整页变空。
-    """
-    if settled_outputs_match(datasets):
-        return set()
-    runtime = set(ess.RUNTIME_KEYS)
-    if datasets["quotes"].get("intraday") is True:
-        runtime.discard("quotes")
-    return runtime
-
-
 def sync_turso(url, token, rows, force=False):
     turso_execute(url, token, [(DDL_TURSO, [])])
     try:
@@ -416,14 +387,11 @@ def main():
         print(json.dumps({"ok": False, "stage": "validate", "problems": problems},
                          ensure_ascii=False))
         return 1
+    # 每个区块各自发布最后一次通过校验的版本：quotes 由采集器独立核验，
+    # 净值/预览只在严格加载器接受了它所依据的那一版报价后才入库。2026-12-17
+    # 之前收盘时要求四个结果全部跟上本场报价才整批放行，任一计算失败，访客
+    # 看到的就一直是上一份盘中价（12-16 收盘后到 23:20 UTC 都如此）。
     rows = build_rows(datasets, meta)
-    held = keys_to_hold_back(datasets)
-    if held:
-        intraday_quote = datasets["quotes"].get("intraday") is True
-        rows = [row for row in rows if row[0] not in held]
-        print("收盘行情、净值和排名尚未对齐，备库%s。" %
-              ("仅同步盘中报价、保留上一份净值/排名" if intraday_quote
-               else "保留上一份完整快照"))
     report = {"ok": True, "generated_at": _utcnow(), "keys": len(rows),
               "digest": hashlib.sha256("".join(r[3] for r in rows).encode()).hexdigest(),
               "read_source": read_source, "degraded": degraded,

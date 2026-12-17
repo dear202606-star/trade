@@ -2,7 +2,7 @@
 (function () {
   var $ = function (id) { return document.getElementById(id); };
   var EQ = null, SIG = null, Q = null, CV = null, SH = null, PV = null, SEC = {};
-  var histories = {}, settledViews = {};
+  var histories = {};
   /* GICS 行业中文名：持仓、次年预览共用一套口径 */
   var SECTOR_ZH = {
     "Information Technology": "信息技术", "Communication Services": "通信服务",
@@ -354,13 +354,9 @@
     ]);
     if (variant !== VARIANT) return;
     var equity = arr[0], signal = arr[1], q = arr[2], preview = arr[3];
-    var last = settledViews[variant];
-    if (q && q.intraday === false && q.version && equity && preview && signal &&
-        equity.quote_version === q.version && preview.quote_version === q.version) {
-      last = settledViews[variant] = [equity, signal, q, preview];
-    } else if (last) {
-      [equity, signal, q, preview] = last;
-    }
+    /* 各区块各自展示最后一次通过校验的版本：备库不再等净值与预览跟上报价
+       才整批发布，版本不齐是计算尚未完成的常态，由各区块自己的场次标注与
+       today()/lastVerifiedDay() 的校验把关，不再整体退回上一版对齐数据。 */
     /* 盘中不再把 Q 置空。顶部 SPY ticker、仓位建议（marketAdvice 原生支持
        盘中快照）都只读 Q，置空会让它们在盘中显示「SPY —」「建议待更新」，
        被误读成「没数据」。收益归属仍由 lastVerifiedDay（只看 equity 且带

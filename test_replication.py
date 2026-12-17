@@ -6,6 +6,7 @@
 import base64
 import datetime as dt
 import hashlib
+import io
 import json
 import os
 import re
@@ -13,6 +14,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import db_sources
 import export_site_snapshot as ess
@@ -63,40 +65,24 @@ class TestReplicationContract(unittest.TestCase):
             self.assertEqual(row[3], expected)
             self.assertEqual(json.loads(row[1]), {"a": 1, "b": 2})
 
-    def test_copy_requires_four_results_for_the_same_quoted_close(self):
-        q = {"session": "2026-11-13", "version": "close13", "intraday": False}
-        equity = {"quote_version": "close13", "last_session": "20261113"}
-        preview = {"quote_version": "close13", "session": "2026-11-13"}
-        batch = {"quotes": q, "equity": equity, "b/equity": equity,
-                 "preview": preview, "b/preview": preview}
-        self.assertTrue(sync.settled_outputs_match(batch))
-        self.assertFalse(sync.settled_outputs_match({**batch, "b/preview":
-            {**preview, "quote_version": "close12", "session": "2026-11-12"}}))
-        self.assertFalse(sync.settled_outputs_match({**batch, "equity":
-            {**equity, "last_session": "20261112"}}))
-        self.assertFalse(sync.settled_outputs_match({**batch, "quotes": {**q, "intraday": True}}))
+    def test_lagging_results_do_not_hold_back_the_verified_quotes(self):
+        """2026-12-17：各区块各自发布最后一次通过校验的版本。
 
-    def test_intraday_sync_keeps_quote_but_holds_unsettled_returns(self):
-        """2026-11-17：盘中报价必须能推进备库，否则整页空白。
-        净值/预览版本没对齐时仍要扣下，避免把错配收益当真。"""
-        close_q = {"session": "2026-11-16", "version": "close16", "intraday": False}
-        eq = {"quote_version": "close16", "last_session": "20261116"}
-        pv = {"quote_version": "close16", "session": "2026-11-16"}
-        aligned = {"quotes": close_q, "equity": eq, "b/equity": eq,
-                   "preview": pv, "b/preview": pv,
-                   "signal": {}, "b/signal": {},
-                   "curve": [], "b/curve": [], "strategy_history": {},
-                   "b/strategy_history": {}, "name_zh": {}, "sectors": {}, "health": {}}
-        self.assertEqual(sync.keys_to_hold_back(aligned), set())
-        intraday = {**aligned, "quotes": {**close_q, "session": "2026-11-17",
-                                          "version": "intra17", "intraday": True}}
-        held = sync.keys_to_hold_back(intraday)
-        self.assertNotIn("quotes", held, "盘中报价必须放行，否则访客整页空白")
-        for key in ("equity", "b/equity", "preview", "b/preview", "signal", "b/signal"):
-            self.assertIn(key, held, "未对齐的收益/信号数据必须扣下")
-        # 收盘版未对齐时：整批 fail-closed，连报价也不推。
-        stale = {**aligned, "equity": {**eq, "quote_version": "close15"}}
-        self.assertIn("quotes", sync.keys_to_hold_back(stale))
+        收盘报价已核验、净值与预览仍停在上一场时，报价、净值、预览都要照常
+        推到备库（各自带各自的场次）。旧逻辑整批扣留，访客在任一计算失败
+        期间看到的就一直是上一份盘中价。"""
+        datasets = {key: {} for key in ess.ALL_KEYS}
+        datasets.update(
+            quotes={"session": "2026-12-16", "version": "close16", "intraday": False},
+            equity={"quote_version": "close15", "last_session": "20261215"},
+            preview={"quote_version": "close15", "session": "2026-12-15"})
+        out = io.StringIO()
+        with patch.object(sync, "resolve_datasets",
+                          return_value=(datasets, {}, "supabase", False, "")),              patch.object(sync, "turso_credentials", return_value=(None, None)),              patch.object(sync.ess, "validate", return_value=[]),              patch.object(sys, "argv", ["sync_site_dataset.py", "--dry-run"]),              patch("sys.stdout", new=out):
+            self.assertEqual(sync.main(), 0)
+        report = json.loads(out.getvalue().strip().splitlines()[-1])
+        self.assertTrue(report["dry_run"])
+        self.assertEqual({row["key"] for row in report["plan"]}, set(ess.ALL_KEYS))
 
     def test_neon_dsn_drops_unsupported_channel_binding(self):
         os.environ["NEON_DSN"] = (
