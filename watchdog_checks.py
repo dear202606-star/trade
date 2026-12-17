@@ -5,6 +5,8 @@ import json
 import math
 from zoneinfo import ZoneInfo
 
+from reconcile_sessions import MAX_QUOTE_AGE_MIN
+
 
 def timestamp(value):
     if not isinstance(value,(str,dt.datetime)):raise ValueError('时间无效')
@@ -30,6 +32,13 @@ def quote_problems(row, heartbeat, calendar, now, *, closing_only=False):
     if source!=timestamp(payload['ts']):raise ValueError('报价源时间与快照不一致')
     state=calendar.state(now);problems=[]
     minimum = state['minimum_source_time']
+    if state['intraday']:
+        # The 20-minute source budget bounds a single constituent at collection
+        # time. A published intraday snapshot follows the 30-minute cadence and
+        # the reconciler's budget; a stricter clock flagged every delivery that
+        # GitHub queued past the half hour (48 of 60 watchdog runs were red on
+        # 2026-12-14..16 while the quotes were on schedule).
+        minimum = now-dt.timedelta(minutes=MAX_QUOTE_AGE_MIN)
     if closing_only:
         from trading_window import due_close
         close = due_close(now, calendar.body)
@@ -83,8 +92,8 @@ def quote_problems(row, heartbeat, calendar, now, *, closing_only=False):
             problems.append('刷新回执与当前报价版本不一致')
         finished=timestamp(heartbeat['finished_at'])
         if finished>now+dt.timedelta(minutes=5):problems.append('刷新回执时间来自未来')
-        if not closing_only and state['refresh_due'] and now>=state['open']+dt.timedelta(minutes=15) and now-finished>dt.timedelta(minutes=15):
-            problems.append('报价刷新任务超过 15 分钟未成功')
+        if not closing_only and state['refresh_due'] and now>=state['open']+dt.timedelta(minutes=15) and now-finished>dt.timedelta(minutes=MAX_QUOTE_AGE_MIN):
+            problems.append('报价刷新任务超过 %d 分钟未成功'%MAX_QUOTE_AGE_MIN)
     return problems
 
 

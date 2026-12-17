@@ -13,6 +13,8 @@ import tempfile
 import unittest
 from unittest.mock import patch
 
+import requests
+
 import e2e_check
 
 
@@ -134,3 +136,30 @@ class PicksCheckRunsInMainTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class FetchRetryTests(unittest.TestCase):
+    """2026-12-17：一次连接 EOF 让整轮校验报「cloud.json 读取失败」，重跑三次全绿。"""
+
+    def test_a_dropped_connection_or_a_5xx_is_retried_before_it_is_reported(self):
+        with patch.object(e2e_check.requests, "get", side_effect=[
+                requests.ConnectionError("EOF"),
+                type("R", (), {"status_code": 503, "text": "bad gateway", "encoding": None})(),
+                type("R", (), {"status_code": 200, "text": "{}", "encoding": None})()]), \
+             patch.object(e2e_check.time, "sleep") as sleep:
+            self.assertEqual(e2e_check.get("data/cloud.json"), (200, "{}"))
+        self.assertEqual(sleep.call_count, 2)
+
+    def test_a_real_outage_is_still_reported(self):
+        with patch.object(e2e_check.requests, "get", side_effect=requests.ConnectionError("EOF")) as get, \
+             patch.object(e2e_check.time, "sleep"):
+            status, text = e2e_check.get("data/cloud.json")
+        self.assertEqual(status, 0)
+        self.assertIn("EOF", text)
+        self.assertEqual(get.call_count, 3)
+
+    def test_a_client_error_is_not_retried(self):
+        response = type("R", (), {"status_code": 404, "text": "", "encoding": None})()
+        with patch.object(e2e_check.requests, "get", return_value=response) as get:
+            self.assertEqual(e2e_check.get("data/missing.json")[0], 404)
+        self.assertEqual(get.call_count, 1)

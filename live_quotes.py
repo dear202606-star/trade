@@ -289,6 +289,24 @@ def parse_secondary(symbol, envelope, previous_close, now, calendar):
     return {'p':p,'pc':pc,'chg':round(p/pc-1,6),'source':'eastmoney_quote'},stamp
 
 
+def sealed_closing_clause(session_param):
+    """A closing snapshot that every current strategy result was computed on is final.
+
+    GitHub can deliver the closing cron hours late (2026-12-16: 21:17/21:50 UTC
+    ran at 01:47/01:56 UTC); such a collection reads after-hours prices and
+    must not replace the session's accepted close. Evaluated atomically in the
+    upsert so a concurrent late run cannot slip past an application-level check.
+    A snapshot that any current result still refuses stays replaceable, so the
+    next-morning recovery collection is never blocked.
+    """
+    return ("live_quote_snapshot.payload->>'intraday'='false'"
+            " and live_quote_snapshot.payload->>'session'="+session_param+
+            " and exists(select 1 from live_strategy_current r"
+            " where r.quote_version=live_quote_snapshot.evidence_sha256)"
+            " and not exists(select 1 from live_strategy_current r"
+            " where r.quote_version<>live_quote_snapshot.evidence_sha256)")
+
+
 def publish(payload, sha, collected_at):
     connection = db_sources.db()
     try:
@@ -306,13 +324,18 @@ def publish(payload, sha, collected_at):
                   evidence_sha256=excluded.evidence_sha256,payload=excluded.payload
                 where excluded.source_as_of>=live_quote_snapshot.source_as_of
                   and excluded.collected_at>live_quote_snapshot.collected_at
-                  and excluded.evidence_sha256<>live_quote_snapshot.evidence_sha256''',
-                (payload['ts'],collected_at,sha,json.dumps(payload,allow_nan=False)))
+                  and excluded.evidence_sha256<>live_quote_snapshot.evidence_sha256
+                  and not ('''+sealed_closing_clause('%s')+''')''',
+                (payload['ts'],collected_at,sha,json.dumps(payload,allow_nan=False),
+                 payload['session']))
             changed = cursor.rowcount
             cursor.execute('select source_as_of,evidence_sha256 from live_quote_snapshot where singleton')
             stored_date,stored_sha = cursor.fetchone()
             if stored_date < dt.datetime.fromisoformat(payload['ts'].replace('Z','+00:00')):
                 raise RuntimeError('Stored quote snapshot regressed')
+            if not changed and stored_sha!=sha:
+                print(json.dumps({'status':'closing_snapshot_sealed','session':payload['session'],
+                                  'stored_evidence_sha256':stored_sha}),flush=True)
             cursor.execute("""insert into sys_event(kind,source,subject,status,metrics,finished_at)
                 values ('fetch','live_quotes','current','ok',%s,now())""",
                 (json.dumps({'changed':bool(changed),'count':payload['count'],
@@ -323,14 +346,14 @@ def publish(payload, sha, collected_at):
 
 
 def close_already_calculated(session):
+    """True when the stored closing snapshot of `session` is sealed."""
     from contextlib import closing
     with closing(db_sources.db()) as conn:
         with conn.cursor() as cursor:
-            cursor.execute("""select count(*) from live_quote_snapshot q
-                join live_strategy_current r on r.quote_version=q.evidence_sha256
-                where q.singleton and q.payload->>'session'=%s
-                  and q.payload->>'intraday'='false'""", (session,))
-            return cursor.fetchone()[0] == 4
+            cursor.execute('select ('+sealed_closing_clause('%s')+') is true'
+                           ' from live_quote_snapshot where singleton', (session,))
+            row = cursor.fetchone()
+            return bool(row and row[0] is True)
 
 
 def run(write=False, as_of=None, *, closing_only=False):

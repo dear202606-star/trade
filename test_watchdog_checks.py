@@ -78,7 +78,7 @@ class OnlineQuoteMonitorTests(unittest.TestCase):
             payload['version']=sha;event['metrics']['stored_evidence_sha256']=sha
             with self.subTest(stamp=stamp):
                 got=quote_problems({'source_as_of':row['source_as_of'],'evidence_sha256':sha,'payload':payload},event,calendar,
-                                   dt.datetime(2026,11,3,16,20,tzinfo=dt.timezone.utc),closing_only=True)
+                                   dt.datetime(2026,11,3,16,35,tzinfo=dt.timezone.utc),closing_only=True)
                 self.assertEqual(any('ERIE' in p for p in got),expected)
                 self.assertTrue(any('报价未达到交易所应有时点' in p for p in got))
 
@@ -86,7 +86,7 @@ class OnlineQuoteMonitorTests(unittest.TestCase):
         now=dt.datetime(2026,11,3,16,tzinfo=dt.timezone.utc)
         args=self.snapshot('2026-11-03T15:55:00Z','2026-11-03','2026-11-02','2026-11-03T15:59:00Z')
         self.assertEqual(quote_problems(*args,now,closing_only=True),[])
-        args=self.snapshot('2026-11-03T15:30:00Z','2026-11-03','2026-11-02','2026-11-03T15:59:00Z')
+        args=self.snapshot('2026-11-03T15:20:00Z','2026-11-03','2026-11-02','2026-11-03T15:59:00Z')
         self.assertIn('报价未达到交易所应有时点',quote_problems(*args,now,closing_only=True))
         args=self.snapshot('2026-11-02T21:00:00Z','2026-11-02','2026-10-30','2026-11-03T15:59:00Z')
         self.assertIn('报价未达到交易所应有时点',quote_problems(*args,now,closing_only=True))
@@ -94,12 +94,21 @@ class OnlineQuoteMonitorTests(unittest.TestCase):
         args=self.snapshot('2026-11-03T20:00:00Z','2026-11-03','2026-11-02','2026-11-03T20:05:00Z')
         self.assertIn('有效收盘行情缺失',quote_problems(*args,dt.datetime(2026,11,4,2,tzinfo=dt.timezone.utc),closing_only=True))
 
+    def test_intraday_snapshot_follows_the_reconciler_freshness_budget(self):
+        # 30-minute cadence: a quote collected at :20 is still on schedule when
+        # the watchdog itself is delivered at :49, and must alarm once the
+        # reconciler would already have re-dispatched the collection.
+        args=self.snapshot('2026-12-16T18:20:00Z','2026-12-16','2026-12-15','2026-12-16T18:21:05Z')
+        self.assertEqual(quote_problems(*args,dt.datetime(2026,12,16,18,49,55,tzinfo=dt.timezone.utc)),[])
+        self.assertIn('报价未达到交易所应有时点',
+                      quote_problems(*args,dt.datetime(2026,12,16,18,56,tzinfo=dt.timezone.utc)))
+
     def test_stale_source_and_stale_worker_are_independent_failures(self):
         now=dt.datetime(2026,11,3,16,tzinfo=dt.timezone.utc)
         args=self.snapshot('2026-11-02T21:00:00Z','2026-11-02','2026-10-30','2026-11-03T15:59:00Z')
         self.assertIn('报价未达到交易所应有时点',quote_problems(*args,now))
         args=self.snapshot('2026-11-03T15:50:00Z','2026-11-03','2026-11-02','2026-11-03T15:00:00Z')
-        self.assertIn('报价刷新任务超过 15 分钟未成功',quote_problems(*args,now))
+        self.assertIn('报价刷新任务超过 35 分钟未成功',quote_problems(*args,now))
 
     def test_tampered_payload_and_missing_receipt_cannot_pass(self):
         row,event,calendar=self.snapshot('2026-11-03T21:00:00Z','2026-11-03','2026-11-02','2026-11-03T21:05:00Z')

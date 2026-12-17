@@ -73,13 +73,20 @@ def skip(msg):
 
 def get(path, timeout=40):
     url = BASE + path + ("&" if "?" in path else "?") + "cb=" + CB
-    try:
-        r = requests.get(url, headers=H, timeout=timeout)
-        # 有些静态服务器不带 charset，必须自己按 UTF-8 解，否则中文全乱码
-        r.encoding = "utf-8"
-        return r.status_code, r.text
-    except Exception as e:
-        return 0, str(e)
+    # A dropped connection or a 5xx is the network, not the page under test;
+    # report it only after the short retries below have also failed.
+    error = ""
+    for attempt in range(3):
+        try:
+            r = requests.get(url, headers=H, timeout=timeout)
+            # 有些静态服务器不带 charset，必须自己按 UTF-8 解，否则中文全乱码
+            r.encoding = "utf-8"
+            if r.status_code < 500 or attempt == 2:
+                return r.status_code, r.text
+        except Exception as e:
+            error = str(e)
+        time.sleep(attempt + 1)
+    return 0, error
 
 
 CHROME_CANDIDATES = (

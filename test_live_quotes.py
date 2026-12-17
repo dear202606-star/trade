@@ -1,5 +1,8 @@
 import datetime as dt
+import io
+import json
 import os
+import sqlite3
 import unittest
 from unittest.mock import patch
 
@@ -103,6 +106,87 @@ class LiveQuoteTests(unittest.TestCase):
         with patch.object(live.db_ref,'load_market_reference',side_effect=RuntimeError('offline')):
             with self.assertRaisesRegex(RuntimeError,'offline'):
                 live.universe(self.now)
+
+
+class FakeCursor:
+    def __init__(self,fetch=(),rowcount=0,results=None):
+        self.queue=list(fetch);self.rowcount=rowcount;self.results=results or {};self.statements=[]
+    def __enter__(self):return self
+    def __exit__(self,*args):return None
+    def execute(self,statement,params=()):
+        self.statements.append((statement,params));self.result=self.results.get(statement)
+    def fetchone(self):return self.queue.pop(0) if self.queue else self.result
+
+
+class FakeConnection:
+    def __init__(self,cursor):self.cursor=lambda:cursor
+    def close(self):pass
+    def __enter__(self):return self
+    def __exit__(self,*args):return None
+
+
+class SealedClosingSnapshotTests(unittest.TestCase):
+    """A late-delivered closing cron (2026-12-16 ran at 01:47 UTC) must not
+    replace a close that every strategy result was already computed on."""
+    def database(self,results,session='2026-12-16',intraday='false'):
+        db=sqlite3.connect(':memory:')
+        db.execute('create table live_quote_snapshot(singleton,evidence_sha256,payload)')
+        db.execute('create table live_strategy_current(quote_version)')
+        db.execute('insert into live_quote_snapshot values(1,?,?)',
+                   ('v1',json.dumps({'session':session,'intraday':intraday})))
+        db.executemany('insert into live_strategy_current values(?)',[(v,) for v in results])
+        return db
+
+    def sealed(self,db,session='2026-12-16'):
+        row=db.execute('select ('+live.sealed_closing_clause('?')+') is true'
+                       ' from live_quote_snapshot where singleton',(session,)).fetchone()
+        return bool(row and row[0])
+
+    def test_only_a_fully_accepted_close_of_the_same_session_is_final(self):
+        for results,stored,intraday,requested,expected in (
+                (['v1','v1','v1','v1'],'2026-12-16','false','2026-12-16',True),
+                (['v1'],'2026-12-16','false','2026-12-16',True),
+                # 2026-12-17: equity still refused the after-hours snapshot while
+                # the preview had been computed on it; the morning recovery must
+                # still be allowed to replace it.
+                (['v1','v1','v0','v0'],'2026-12-16','false','2026-12-16',False),
+                (['v1','v1','v1','v0'],'2026-12-16','false','2026-12-16',False),
+                ([],'2026-12-16','false','2026-12-16',False),
+                (['v1','v1','v1','v1'],'2026-12-16','false','2026-12-17',False),
+                (['v1','v1','v1','v1'],'2026-12-16','true','2026-12-16',False)):
+            with self.subTest(results=results,stored=stored,intraday=intraday,requested=requested):
+                self.assertEqual(self.sealed(self.database(results,stored,intraday),requested),expected)
+
+    def test_closing_only_collection_skips_a_sealed_session(self):
+        for value,expected in (((True,),True),((False,),False),((None,),False),(None,False)):
+            with self.subTest(value=value):
+                cursor=FakeCursor(fetch=[value])
+                with patch.object(live.db_sources,'db',return_value=FakeConnection(cursor)) as connect:
+                    self.assertEqual(live.close_already_calculated('2026-12-16'),expected)
+                self.assertEqual(connect.call_count,1)
+
+    def publish_with(self,changed):
+        cursor=FakeCursor(rowcount=changed,results={
+            'select evidence_sha256 from v_market_calendar':('cal',),
+            'select source_as_of,evidence_sha256 from live_quote_snapshot where singleton':
+                (dt.datetime(2026,12,16,21,17,tzinfo=dt.timezone.utc),'sealed' if not changed else 'new')})
+        payload={'ts':'2026-12-16T21:17:00Z','calendar_sha256':'cal','session':'2026-12-16','count':1}
+        output=io.StringIO()
+        with patch.object(live.db_sources,'db',return_value=FakeConnection(cursor)), \
+             patch('sys.stdout',new=output):
+            result=live.publish(payload,'new',dt.datetime.now(dt.timezone.utc))
+        return result,cursor.statements,output.getvalue()
+
+    def test_every_write_path_carries_the_seal_and_reports_a_refused_overwrite(self):
+        for changed in (0,1):
+            with self.subTest(changed=changed):
+                result,statements,log=self.publish_with(changed)
+                self.assertEqual(result,bool(changed))
+                upsert=[s for s in statements if 'insert into live_quote_snapshot' in s[0]]
+                self.assertEqual(len(upsert),1)
+                self.assertIn('and not ('+live.sealed_closing_clause('%s')+')',upsert[0][0])
+                self.assertEqual(upsert[0][1][-1],'2026-12-16')
+                self.assertEqual('closing_snapshot_sealed' in log,not changed)
 
 
 if __name__=='__main__':
