@@ -12,6 +12,7 @@ import datetime as dt
 import io
 import json
 import os
+import re
 import unittest
 from unittest.mock import patch
 
@@ -389,7 +390,7 @@ class WorkflowContractTests(unittest.TestCase):
     def test_all_collection_is_calendar_gated(self):
         self.assertIn('AS_OF_INPUT: ${{ github.event.inputs.as_of }}', self.quotes)
         self.assertIn('python3 trading_window.py --task "$TASK" $EXTRA --gate', self.quotes)
-        self.assertIn('python live_quotes.py --write', self.quotes)
+        self.assertIn('python -u live_quotes.py --write', self.quotes)
         # dispatch 分两种：带 as_of = 收盘补跑，不带 = 盘中实时验证。
         self.assertIn('if [ -n "$AS_OF_INPUT" ]', self.quotes)
         self.assertIn('TASK=intraday', self.quotes)
@@ -407,6 +408,11 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn("timeout-minutes: 20", self.quotes)
         self.assertIn("timeout-minutes: 14", self.quotes)
         self.assertIn("for attempt in 1 2", self.quotes)
+        # 2026-12-10：卡死的那次占满 14 分钟，重试从未执行。每次尝试必须
+        # 自己有上限，且上限远小于步骤超时，第二次尝试才跑得到。
+        attempts = re.findall(r"timeout (\d+) python -u live_quotes\.py", self.quotes)
+        self.assertEqual(len(attempts), 2)
+        self.assertLessEqual(2 * int(attempts[0]) + 20, 14 * 60)
 
     def test_sync_close_cron_runs_after_collection(self):
         # 21:55 UTC > 21:17 / 21:50 两次收盘采集，否则同步的永远是旧数据

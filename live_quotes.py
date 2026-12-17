@@ -11,6 +11,7 @@ import hashlib
 import json
 import math
 import re
+import sys
 import time
 from zoneinfo import ZoneInfo
 
@@ -176,6 +177,7 @@ def held_symbols(year):
     connection=db_sources.db()
     try:
         with connection.cursor() as cursor:
+            cursor.execute("set local statement_timeout='20s'")
             cursor.execute('''select payload from (
                 select distinct on(variant) variant,payload from live_strategy_anchor
                 where hold_year<=%s order by variant,hold_year desc,revision desc
@@ -192,10 +194,18 @@ def universe(now):
     return sorted(active | set(quotes.EXTRA) | held_symbols(int(date[:4]))),{'as_of':date,'version':version}
 
 
+def progress(stage, started, **facts):
+    # stderr：stdout 只留机器读取的 JSON 结果行。
+    print(json.dumps(dict(facts,stage=stage,
+        elapsed_seconds=round((dt.datetime.now(UTC)-started).total_seconds(),1))),file=sys.stderr,flush=True)
+
+
 def collect(now):
+    started=dt.datetime.now(UTC)
     calendar = market_calendar.load()
     calendar.state(now)
     tickers,reference = universe(now)
+    progress('universe',started,tickers=len(tickers))
     raw = {}
     for start in range(0,len(tickers),quotes.BATCH):
         batch = tickers[start:start+quotes.BATCH]
@@ -203,10 +213,12 @@ def collect(now):
         raw.update(quotes.sina_batch(['gb_'+s.replace('.','$').lower() for s in batch]))
         time.sleep(.2)
     fx = quotes.fetch_fx()
+    progress('source_quotes',started,quoted=len(raw))
     # 逻辑时间贯穿日历 / 成分股 / 报价时间戳校验；补跑时由 --as-of 固定到
     # 目标场次，正常运行时 now 就是真实时间。collected_at 另用真实时间。
     collected=now
     supplements=repair_quotes(tickers,raw,collected,calendar)
+    progress('repair',started,repaired=len(supplements))
     return build_snapshot(tickers,raw,fx,collected,calendar,reference,supplements)
 
 
@@ -224,6 +236,7 @@ def repair_quotes(tickers, raw, now, calendar):
         except (ValueError,TypeError,IndexError,KeyError):valid=False
         if not valid:missing.append(symbol)
     if not missing:return {}
+    progress('repair_missing',dt.datetime.now(UTC),missing=len(missing))
     markets=provider_markets(missing);connection=db_sources.db()
     try:
         with connection.cursor() as cursor:

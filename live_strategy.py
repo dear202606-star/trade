@@ -179,6 +179,7 @@ def provider_markets(symbols):
     connection=db_sources.db()
     try:
         with connection.cursor() as cursor:
+            cursor.execute("set local statement_timeout='20s'")
             cursor.execute("""select record->>'code',(record->>'market')::integer
                 from sys_event e cross join lateral jsonb_array_elements(e.metrics->'proof'->'records') record
                 where e.id=(select max(id) from sys_event where source='live_security_directory' and status='pass')

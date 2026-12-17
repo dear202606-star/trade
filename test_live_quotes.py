@@ -1,3 +1,4 @@
+import contextlib
 import datetime as dt
 import io
 import json
@@ -62,6 +63,22 @@ class LiveQuoteTests(unittest.TestCase):
              patch.object(live.db_sources.psycopg2,'connect',return_value=expected) as connect:
             self.assertIs(live.db_sources.db(),expected)
         self.assertEqual(connect.call_args.kwargs['password'],'test-environment-secret')
+
+    def test_collect_reports_each_stage_before_it_can_hang(self):
+        # 2026-12-10：一次采集卡死 14 分钟，日志里没有任何进度，查不出卡在哪。
+        expected=object();log=io.StringIO()
+        with patch.object(live,'universe',return_value=(['SPY','A'],{})) as universe, \
+             patch.object(live.quotes,'sina_batch',return_value={'gb_spy':fields()}), \
+             patch.object(live.quotes,'fetch_fx',return_value=7), \
+             patch.object(live,'repair_quotes',return_value={}) as repair, \
+             patch.object(live,'build_snapshot',return_value=expected) as build, \
+             contextlib.redirect_stderr(log):
+            self.assertIs(live.collect(self.now),expected)
+        universe.assert_called_once_with(self.now)
+        self.assertEqual(build.call_args.args[0],['SPY','A'])
+        stages=[json.loads(line)['stage'] for line in log.getvalue().splitlines()]
+        self.assertEqual(stages,['universe','source_quotes','repair'])
+        self.assertTrue(all('elapsed_seconds' in json.loads(line) for line in log.getvalue().splitlines()))
 
     def test_source_time_controls_snapshot_not_fetch_time(self):
         payload,sha = live.build_snapshot(['SPY','A'],{'gb_spy':fields(),'gb_a':fields()},7,self.now)

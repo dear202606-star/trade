@@ -151,13 +151,16 @@ jobs:
         env:
           AS_OF: ${{ steps.gate.outputs.as_of || github.event.inputs.as_of }}
         run: |
+          # 2026-12-10：一次补跑卡死 14 分钟被步骤超时整步杀掉，重试没机会跑、
+          # 日志里也没有任何线索。正常采集 ≤21 秒；每次尝试单独限 180 秒，
+          # 卡住的那次自己失败并留痕，第二次尝试照常进行。
           for attempt in 1 2; do
             if [ -n "$AS_OF" ]; then
-              python live_quotes.py --write --as-of "$AS_OF" && exit 0
+              timeout 180 python -u live_quotes.py --write --as-of "$AS_OF" && exit 0
             else
-              python live_quotes.py --write && exit 0
+              timeout 180 python -u live_quotes.py --write && exit 0
             fi
-            echo "采集第 $attempt 次失败，20 秒后重试"
+            echo "采集第 $attempt 次失败或超过 180 秒（退出码 $?），20 秒后重试"
             sleep 20
           done
           exit 1
