@@ -15,6 +15,10 @@ quotes 对账都显示「数据已齐」。唯一能救它的只有下一次 pus
   · 冷却 30 分钟（心跳 20 分钟一拍，避免每拍都撞同一次未结算的数据源）
   · 同一 UTC 日最多 6 次 workflow_dispatch 重算，防止无限自激
   · 在途运行一律阻断
+  · 收盘后结果持续落后：收盘快照源时间起 45 分钟后，每 30 分钟重采一次
+    收盘快照（采集成功会接力重算），本场最多 5 次。2026-12-18 的收盘价在
+    收盘后数小时内被行情源多次修订，原先「每日一次」的复核等不到最终值，
+    净值停更近 6 小时。
 
 用法
   python reconcile_outputs.py --gate        # CI：写 $GITHUB_OUTPUT
@@ -35,6 +39,8 @@ UTC = dt.timezone.utc
 MAX_RECOMPUTE_PER_DAY = 6
 RECOMPUTE_COOLDOWN_MIN = 30
 CLOSE_SETTLE_MIN = 90
+MAX_CLOSE_RECOLLECT = 5
+CLOSE_RECOLLECT_MIN = 45
 # 行情快照（workflow_dispatch 触发）采集成功后显式接力派发的运行，标题带此后缀。
 RELAYED_TITLE = " · quotes"
 OUTPUT_KEYS = ("quotes", "preview", "b/preview", "equity", "b/equity")
@@ -151,11 +157,48 @@ def dispatch_allowed(runs, now, cooldown_min=RECOMPUTE_COOLDOWN_MIN,
     return True, "允许重算（当日已 %d 次）" % active
 
 
-def _recent_runs():
-    """只统计本机制派发的 workflow_dispatch 重算运行。"""
+def closing_recollect(session, quote_stamp, now, runs):
+    """收盘结果落后时给出重采收盘快照的 as_of；不该重采时返回空串和原因。
+
+    runs 为 quotes.yml 的 workflow_dispatch 运行（gh run list JSON）。
+    """
+    if not session or quote_stamp is None:
+        return "", "无收盘快照时间，不重采"
+    age_min = (now - quote_stamp).total_seconds() / 60
+    if age_min < CLOSE_RECOLLECT_MIN:
+        return "", "收盘后 %.0f 分钟，等待数据源结算" % age_min
+    try:
+        import trading_window as tw
+        latest = tw.latest_closed_session(now, tw.load_calendar())
+    except Exception:                        # noqa: BLE001
+        return "", "交易日历不可用，不重采"
+    if not latest or latest["session"] != session:
+        return "", "收盘场次已过补采窗口"
+    as_of = (latest["close"] + dt.timedelta(minutes=tw.CLOSING_AS_OF_MIN)).isoformat()
+    if runs is None:
+        return as_of, "无运行记录，允许收盘重采"
+    stamps = []
+    for r in runs or []:
+        if str(r.get("status") or "").lower() in (
+                "in_progress", "queued", "pending", "waiting"):
+            return "", "行情快照补采仍在途"
+        if "backfill-closing" not in str(r.get("displayTitle") or ""):
+            continue
+        created = rs._parse(r.get("createdAt"))
+        if created is not None and created >= quote_stamp:
+            stamps.append(created)
+    if stamps and (now - max(stamps)).total_seconds() / 60 < RECOMPUTE_COOLDOWN_MIN:
+        return "", "收盘重采冷却期内（%d 分钟）" % RECOMPUTE_COOLDOWN_MIN
+    if len(stamps) >= MAX_CLOSE_RECOLLECT:
+        return "", "本场收盘已重采 %d 次，达上限 %d" % (len(stamps), MAX_CLOSE_RECOLLECT)
+    return as_of, "允许收盘重采（本场已 %d 次）" % len(stamps)
+
+
+def _recent_runs(workflow="live-strategy.yml"):
+    """只统计本机制派发的 workflow_dispatch 运行。"""
     try:
         out = subprocess.run(
-            ["gh", "run", "list", "--workflow", "live-strategy.yml", "--event",
+            ["gh", "run", "list", "--workflow", workflow, "--event",
              "workflow_dispatch", "--limit", "30", "--json", "status,createdAt,displayTitle"],
             check=False, capture_output=True, text=True, timeout=30).stdout.strip()
         return json.loads(out or "[]")
@@ -177,7 +220,8 @@ def main():
     now = dt.datetime.now(UTC)
     result = {"need_recompute": False, "target_session": "",
               "preview_session": "", "reason": "", "source": "turso-http",
-              "dispatch_allowed": False, "dispatch_reason": ""}
+              "dispatch_allowed": False, "dispatch_reason": "",
+              "recollect": "", "recollect_reason": ""}
     try:
         if args.quotes_json and args.preview_json:
             from pathlib import Path
@@ -201,6 +245,12 @@ def main():
         result["dispatch_reason"] = why
         if not allowed:
             result["reason"] += "；" + why
+        if result.get("phase") == "close" and result["source"] != "unavailable":
+            # 收盘场次落后时优先重采快照：采集成功会接力重算，修订过的收盘价也
+            # 只有重采才能拿到。重采被限流挡住时仍走上面的直接重算。
+            result["recollect"], result["recollect_reason"] = closing_recollect(
+                result["target_session"], rs._parse(q.get("ts")), now,
+                None if args.no_history else _recent_runs("quotes.yml"))
     else:
         result["dispatch_reason"] = "输出已齐或数据不可用"
 
@@ -211,7 +261,8 @@ def main():
         if out:
             with open(out, "a", encoding="utf-8") as fh:
                 for key in ("need_recompute", "dispatch_allowed", "target_session",
-                            "preview_session", "reason", "source", "phase"):
+                            "preview_session", "reason", "source", "phase",
+                            "recollect", "recollect_reason"):
                     fh.write("%s=%s\n" % (key, str(result.get(key, "")).replace("\n", " ")))
     return 0
 
@@ -219,6 +270,7 @@ def main():
 def self_test():
     now = dt.datetime.fromisoformat("2026-11-10T22:00:00+00:00")
     close = {"session": "2026-11-10", "version": "v1", "intraday": False}
+    stamp = dt.datetime.fromisoformat("2026-11-10T21:00:00+00:00")
     live = {**close, "intraday": True, "ts": "2026-11-10T21:55:00Z", "fresh_until": "2026-11-10T22:15:00Z"}
     current = {key: {"quote_version": "v1"} for key in OUTPUT_KEYS[1:]}
     cases = [
@@ -245,8 +297,31 @@ def self_test():
         failed.append("超过当日上限仍派发")
     if not dispatch_allowed([], now)[0]:
         failed.append("干净历史应允许派发")
+    recollect = [
+        ("收盘未满 45 分钟不重采", "2026-11-10", stamp, stamp + dt.timedelta(minutes=44), [], ""),
+        ("满 45 分钟允许重采", "2026-11-10", stamp, stamp + dt.timedelta(minutes=46), [], "2026-11-10T21:17"),
+        ("重采后 30 分钟内不再派发", "2026-11-10", stamp, stamp + dt.timedelta(minutes=50),
+         [{"status": "completed", "createdAt": "2026-11-10T21:47:00Z",
+           "displayTitle": "行情快照 backfill-closing"}], ""),
+        ("冷却期满再次重采", "2026-11-10", stamp, stamp + dt.timedelta(minutes=78),
+         [{"status": "completed", "createdAt": "2026-11-10T21:47:00Z",
+           "displayTitle": "行情快照 backfill-closing"}], "2026-11-10T21:17"),
+        ("在途运行阻断", "2026-11-10", stamp, now,
+         [{"status": "in_progress", "createdAt": "2026-11-10T21:47:00Z"}], ""),
+        ("本场上限 5 次", "2026-11-10", stamp, now,
+         [{"status": "completed", "createdAt": "2026-11-10T2%d:00:00Z" % m,
+           "displayTitle": "行情快照 backfill-closing"} for m in (1, 2, 3, 4, 5)], ""),
+        ("上一场次的补采不占本场额度", "2026-11-10", stamp, now,
+         [{"status": "completed", "createdAt": "2026-11-09T21:47:00Z",
+           "displayTitle": "行情快照 backfill-closing"}], "2026-11-10T21:17"),
+        ("场次已过补采窗口", "2026-11-09", stamp, now, [], ""),
+    ]
+    for label, session, at, when, runs, expected in recollect:
+        got = closing_recollect(session, at, when, runs)[0]
+        if not got.startswith(expected):
+            failed.append("%s expect=%s got=%s" % (label, expected, got))
     print(json.dumps({"self_test": "FAIL" if failed else "OK",
-                      "cases": len(cases) + 4, "failed": failed},
+                      "cases": len(cases) + 4 + len(recollect), "failed": failed},
                      ensure_ascii=False))
     return 1 if failed else 0
 

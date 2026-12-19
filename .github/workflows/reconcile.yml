@@ -117,31 +117,24 @@ jobs:
       - name: 派发净值 / 排名重算
         if: >-
           steps.derived.outputs.need_recompute == 'true' &&
-          steps.derived.outputs.dispatch_allowed == 'true'
+          steps.derived.outputs.dispatch_allowed == 'true' &&
+          steps.derived.outputs.recollect == ''
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           echo "输出对账：${{ steps.derived.outputs.reason }}"
           gh workflow run live-strategy.yml || \
             echo "::warning::重算派发失败，下一轮对账重试"
-      - name: 收盘结算复核（每日一次）
-        if: steps.derived.outputs.need_recompute == 'true' && steps.derived.outputs.phase == 'close'
+      - name: 收盘结算复核（结果持续落后时按节奏重采收盘快照）
+        # 2026-12-18：收盘价在收盘后数小时内被行情源多次修订，指数源的除息凭证
+        # 也晚于收盘任务发布。原先本场只复核一次，等不到最终值，净值停更近 6 小时。
+        # 现在由 reconcile_outputs 按冷却与本场上限给出重采的 as_of，采集成功会接力重算。
+        if: steps.derived.outputs.recollect != ''
         env:
           GH_TOKEN: ${{ github.token }}
-          SESSION: ${{ steps.derived.outputs.target_session }}
+          AS_OF: ${{ steps.derived.outputs.recollect }}
         run: |
-          AS_OF="$(python3 trading_window.py --closing-only | python3 -c 'import json,sys,os; d=json.load(sys.stdin); print(d["as_of"] if d["session"] == os.environ["SESSION"] else "")')"
-          [ -n "$AS_OF" ] || exit 0
-          export CLOSE_AS_OF="$AS_OF"
-          DONE="$(gh run list --workflow=quotes.yml --event workflow_dispatch --limit 30 \
-            --json createdAt,displayTitle | python3 -c '
-          import sys,json,datetime as dt,os
-          gate=dt.datetime.fromisoformat(os.environ["CLOSE_AS_OF"])
-          print(sum(1 for r in json.load(sys.stdin)
-                    if "backfill-closing" in (r.get("displayTitle") or "")
-                    and dt.datetime.fromisoformat(r["createdAt"].replace("Z", "+00:00")) >= gate))
-          ')"
-          [ "$DONE" = "0" ] || exit 0
+          echo "收盘重采：${{ steps.derived.outputs.recollect_reason }}"
           gh workflow run quotes.yml -f critical=true -f as_of="$AS_OF" || \
             echo "::warning::收盘结算复核派发失败"
 

@@ -5,7 +5,11 @@ import json
 import math
 from zoneinfo import ZoneInfo
 
-from reconcile_sessions import MAX_QUOTE_AGE_MIN
+
+# 2026-12-18 17:37 UTC 误报：GitHub 定时任务缺席时，对账在 20 分钟一拍的心跳上按
+# 35 分钟阈值补采，实际刷新间隔是 40 分钟（见 reconcile_sessions.MAX_QUOTE_AGE_MIN
+# 的说明）。看门狗的预算必须覆盖这条兜底节奏，并与页面 45 分钟的容忍一致。
+INTRADAY_QUOTE_BUDGET_MIN = 45
 
 
 def timestamp(value):
@@ -38,7 +42,7 @@ def quote_problems(row, heartbeat, calendar, now, *, closing_only=False):
         # the reconciler's budget; a stricter clock flagged every delivery that
         # GitHub queued past the half hour (48 of 60 watchdog runs were red on
         # 2026-12-14..16 while the quotes were on schedule).
-        minimum = now-dt.timedelta(minutes=MAX_QUOTE_AGE_MIN)
+        minimum = now-dt.timedelta(minutes=INTRADAY_QUOTE_BUDGET_MIN)
     if closing_only:
         from trading_window import due_close
         close = due_close(now, calendar.body)
@@ -92,8 +96,8 @@ def quote_problems(row, heartbeat, calendar, now, *, closing_only=False):
             problems.append('刷新回执与当前报价版本不一致')
         finished=timestamp(heartbeat['finished_at'])
         if finished>now+dt.timedelta(minutes=5):problems.append('刷新回执时间来自未来')
-        if not closing_only and state['refresh_due'] and now>=state['open']+dt.timedelta(minutes=15) and now-finished>dt.timedelta(minutes=MAX_QUOTE_AGE_MIN):
-            problems.append('报价刷新任务超过 %d 分钟未成功'%MAX_QUOTE_AGE_MIN)
+        if not closing_only and state['refresh_due'] and now>=state['open']+dt.timedelta(minutes=15) and now-finished>dt.timedelta(minutes=INTRADAY_QUOTE_BUDGET_MIN):
+            problems.append('报价刷新任务超过 %d 分钟未成功'%INTRADAY_QUOTE_BUDGET_MIN)
     return problems
 
 

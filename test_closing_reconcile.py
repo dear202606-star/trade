@@ -53,7 +53,8 @@ class ClosingReconcileTest(unittest.TestCase):
     def test_both_sources_disagree_keeps_original_for_fail_closed(self, _fetch):
         p, notes = ls.reconcile_closing_prices(prices(), QUOTES, ["NEM"])
         self.assertEqual(p["NEM"]["raw"][SESSION], 118.00)
-        self.assertIn("双源均不吻合", notes[0])
+        self.assertIn("未获佐证", notes[0])
+        self.assertIn("更接近主源", notes[0])
 
     @patch.object(ls, "fetch_daily_yahoo",
                   return_value={"raw": {SESSION: 120.93}, "adjusted": {SESSION: 120.93}})
@@ -85,6 +86,44 @@ class ClosingReconcileTest(unittest.TestCase):
         p, _ = ls.reconcile_closing_prices(original, QUOTES, ["NEM"])
         self.assertAlmostEqual(p["NEM"]["adjusted"][SESSION] / p["NEM"]["raw"][SESSION],
                                0.9, places=6)
+
+
+class ProvisionalSnapshotTest(unittest.TestCase):
+    """2026-12-18：收盘 cron 21:01 读到的快照是临时收盘价，两家日线已是正式值。"""
+
+    def fixture(self):
+        quotes = dict(QUOTES, quotes={"NEM": {"p": 807.995}})
+        table = prices()
+        table["NEM"]["raw"][SESSION] = table["NEM"]["adjusted"][SESSION] = 806.37
+        return quotes, table
+
+    def test_yahoo_closer_to_the_primary_vetoes_the_snapshot(self):
+        quotes, table = self.fixture()
+        yahoo = {"raw": {SESSION: 806.4}, "adjusted": {}}
+        with patch.object(ls, "fetch_daily_yahoo", return_value=yahoo),              patch.object(ls, "fetch_daily", return_value=yahoo) as primary:
+            p, notes = ls.reconcile_closing_prices(table, quotes, ["NEM"], {"NEM": 106})
+        self.assertEqual(p["NEM"]["raw"][SESSION], 806.37)
+        self.assertNotIn("closing_cross_check", p["NEM"]["evidence"])
+        self.assertIn("更接近主源", notes[0])
+        primary.assert_not_called()
+
+    def test_fresh_primary_revision_confirms_the_snapshot_when_yahoo_has_no_bar(self):
+        quotes, table = self.fixture()
+        revised = {"raw": {SESSION: 807.995}, "adjusted": {}}
+        with patch.object(ls, "fetch_daily_yahoo", return_value={"raw": {}, "adjusted": {}}),              patch.object(ls, "fetch_daily", return_value=revised):
+            p, notes = ls.reconcile_closing_prices(table, quotes, ["NEM"], {"NEM": 106})
+        self.assertEqual(p["NEM"]["raw"][SESSION], 807.995)
+        check = p["NEM"]["evidence"]["closing_cross_check"]
+        self.assertEqual((check["source"], check["primary"], check["verified"]), ("eastmoney", 806.37, 807.995))
+        self.assertEqual(p["NEM"]["adjusted"][SESSION], 807.995)
+
+    def test_unchanged_primary_and_missing_yahoo_bar_leave_the_original(self):
+        quotes, table = self.fixture()
+        unchanged = {"raw": {SESSION: 806.37}, "adjusted": {}}
+        with patch.object(ls, "fetch_daily_yahoo", return_value={"raw": {}, "adjusted": {}}),              patch.object(ls, "fetch_daily", return_value=unchanged):
+            p, notes = ls.reconcile_closing_prices(table, quotes, ["NEM"], {"NEM": 106})
+        self.assertEqual(p["NEM"]["raw"][SESSION], 806.37)
+        self.assertIn("主源复核仍为 806.3700", notes[0])
 
 
 if __name__ == "__main__":

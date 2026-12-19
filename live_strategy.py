@@ -274,7 +274,7 @@ def apply_quote_dividend(source,previous_session,session,pc):
     return True
 
 
-def reconcile_closing_prices(prices,quotes,symbols):
+def reconcile_closing_prices(prices,quotes,symbols,markets=None):
     """收盘后逐标的用独立源复核主源当日收盘价，修掉单源数据污染导致的整口径停更。
 
     2026-11-07：B 口径因 NEM 的「Closing quote disagrees」长期停在上一交易日，
@@ -284,8 +284,9 @@ def reconcile_closing_prices(prices,quotes,symbols):
 
     安全边界（不放宽 fail-closed）：
       · 只在收盘后（intraday=False）执行，盘中不做任何替换；
-      · 仅当「独立源当日收盘价与已封存行情快照一致」时才替换主源当日值；
-      · 独立源不可达 / 双源都不吻合 → 保持原值，由 calculate_equity 原有对账拒绝；
+      · 快照收盘价必须有第三方佐证：独立源（Yahoo）与它一致且不比主源更接近
+        另一边；或独立源尚无当日 bar 时，主源重新读取到的修订值与它一致；
+      · 无佐证 → 保持原值，由 calculate_equity 原有对账拒绝；
       · 只改当日 raw/adjusted，历史封存证据不动；替换动作写入 evidence 留痕。
     """
     if quotes.get('intraday'):return prices,[]
@@ -294,24 +295,42 @@ def reconcile_closing_prices(prices,quotes,symbols):
         expected=(snapshot.get(symbol) or {}).get('p')
         source=prices.get(symbol) or {};raw=source.get('raw') or {}
         if expected is None or end not in raw or close_enough(raw[end],expected):continue
+        prior=raw[end];doubts=[];witness=None
         try:
-            alt=fetch_daily_yahoo(symbol,min(raw),end)
+            independent=(fetch_daily_yahoo(symbol,min(raw),end).get('raw') or {}).get(end)
         except Exception as exc:
-            repairs.append(symbol+': 独立源不可达 '+type(exc).__name__);continue
-        if end not in alt['raw'] or not same_price(alt['raw'][end],expected):
-            repairs.append(symbol+': 双源均不吻合，交由原对账拒绝');continue
+            independent=None;doubts.append('独立源不可达 '+type(exc).__name__)
+        if independent is not None:
+            if same_price(independent,expected) and abs(independent-expected)<=abs(independent-prior):
+                witness=('yahoo',independent)
+            else:
+                # 2026-12-18 21:01 UTC：快照仍是 provisional 收盘价，两家日线已经
+                # 是正式值；0.3% 的容差却让 Yahoo 被当成快照的佐证，把净值引到了
+                # 一个一小时后就被改掉的数上。独立源更接近主源时，它否决的是快照。
+                doubts.append('独立源 %.4f 更接近主源 %.4f 而非快照 %.4f'%(independent,prior,expected))
+        if witness is None and independent is None and markets and symbol in markets:
+            try:
+                revised=(fetch_daily(symbol.replace('.','_'),markets[symbol],min(raw),end).get('raw') or {}).get(end)
+            except Exception as exc:
+                revised=None;doubts.append('主源复核不可达 '+type(exc).__name__)
+            if revised is not None and close_enough(revised,expected):
+                witness=('eastmoney',revised)
+            elif revised is not None:
+                doubts.append('主源复核仍为 %.4f'%revised)
+        if witness is None:
+            repairs.append('%s: 快照收盘价 %.4f 未获佐证（%s），交由原对账拒绝'%(symbol,expected,'；'.join(doubts)))
+            continue
         adjusted=source.setdefault('adjusted',{})
         ratio=(adjusted.get(end) or raw[end])/raw[end]   # 保留主源复权比例，避免破坏连续性
-        prior=raw[end]
-        # The sealed quote snapshot is the published close; the independent source only confirms it.
+        # The sealed quote snapshot is the published close; the other source only confirms it.
         raw[end]=positive(expected)
         adjusted[end]=expected*ratio
         source.setdefault('evidence',{})['closing_cross_check']={
-            'source':'yahoo','session':end,'expected':expected,
-            'primary':prior,'verified':alt['raw'][end],
+            'source':witness[0],'session':end,'expected':expected,
+            'primary':prior,'verified':witness[1],
             'reason':'primary daily close disagrees with sealed quote snapshot'}
-        repairs.append('%s: 主源 %.4f → 快照 %.4f（独立源 %.4f 已核验）'%
-                       (symbol,prior,expected,alt['raw'][end]))
+        repairs.append('%s: 主源 %.4f → 快照 %.4f（%s %.4f 已核验）'%
+                       (symbol,prior,expected,*witness))
     return prices,repairs
 
 
@@ -571,7 +590,8 @@ def run_equity():
         if prior and prior[1]==quotes['version']:
             prices.update(prior[2].get('prices',{}))
     prices.update(online_prices([s for s in symbols if s not in prices],start,quotes))
-    markets=provider_markets([s for s in symbols if s not in prices])
+    try:markets=provider_markets(symbols)
+    except ValueError:markets=provider_markets([s for s in symbols if s not in prices])
     with ThreadPoolExecutor(max_workers=5) as pool:
         futures={pool.submit(fetch_daily_resilient,s.replace('.','_'),markets[s],start,quotes['session']):s for s in symbols if s not in prices}
         for future in as_completed(futures):
@@ -579,7 +599,7 @@ def run_equity():
             try:prices[symbol]=future.result()
             except Exception as exc:failures.append(symbol+': '+str(exc))
     # 单源当日收盘价污染会拖垮整个口径的净值/预览推进；先做独立源交叉复核。
-    prices,cross_checks=reconcile_closing_prices(prices,quotes,symbols)
+    prices,cross_checks=reconcile_closing_prices(prices,quotes,symbols,markets)
     for note in cross_checks:print('[closing-cross-check]',note)
     reconcile_unreviewed_adjustments(prices,quotes,symbols,cash_proofs)
     # The benchmark publishes exact ordinary distribution amounts in its free workbook.

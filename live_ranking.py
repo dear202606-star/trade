@@ -113,7 +113,7 @@ def read_contexts(cursor,year,session,phase,dates,initial=False):
 
 def calculate(variant,q,pool,sectors,members,reviews,contexts,initial,terms,reference_version,
               quarantined=frozenset(),not_trading=frozenset()):
-    rows=[];bounded=[];excluded=[];audit=[]
+    rows=[];bounded=[];excluded=[];audit=[];unquoted=[]
     session=q['session'];year=int(session[:4]);base=str(year-1)+'-12-31'
     # 隔离标的缺席本场排名，但必须留在 excluded 台账里可审计；绝不静默消失。
     selected_pool={s for s in pool if s not in quarantined and
@@ -158,8 +158,15 @@ def calculate(variant,q,pool,sectors,members,reviews,contexts,initial,terms,refe
             boundary=review.get('first_regular_way_date') or review.get('effective_date')
             if boundary and not base<boundary<=session:review=None
         quote=q['quotes'].get(symbol)
-        if not quote:raise ValueError('Missing candidate quote: '+symbol)
-        price=positive(quote['p']);current_value(symbol)
+        if not quote:
+            # 2026-12-18：收盘快照漏了 BE 一只（快照允许 2% 缺席），整份预览停了
+            # 16 小时。收盘后它自己的日线收盘价已封存，足够给它估值；盘中没有
+            # 当日日线，仍然必须拒绝。
+            body=contexts[symbol]
+            if q['intraday'] or session not in body['raw']:
+                raise ValueError('Missing candidate quote: '+symbol)
+            unquoted.append({'ticker':symbol,'price':body['raw'][session]})
+        price=positive(quote['p'] if quote else contexts[symbol]['raw'][session]);current_value(symbol)
         if price<5:
             excluded.append({'ticker':symbol,'reason':'current_as_traded_price_below_5'});continue
         if not sectors.get(symbol) or sectors[symbol]=='Unknown':raise ValueError('Unknown candidate sector: '+symbol)
@@ -211,6 +218,7 @@ def calculate(variant,q,pool,sectors,members,reviews,contexts,initial,terms,refe
              'quote_version':q['version'],'reference_version':reference_version,
              'universe':len(selected_pool),'ranked':len(rows)+len(bounded),
              'excluded':excluded,'excluded_n':len(excluded),'top':picks,
+             'valued_by_daily_close':[e['ticker'] for e in unquoted],
              'near':[r for r in sorted(rows,key=lambda r:(-r['ytd'],r['ticker'])) if r['ticker'] not in {p['ticker'] for p in picks}][:5],
              'selection_proof':'all unresolved return intervals are strictly below the selected portfolio',
              'note':'年初至今动态预览；年末按正式策略完成最终筛选'}

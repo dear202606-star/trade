@@ -165,10 +165,12 @@ class WorkflowContractTests(unittest.TestCase):
         self.assertIn('RC=0; OUT=$(python3 watchdog_site_check.py 2>&1) || RC=$?', self.reconcile)
 
     def test_settlement_review_is_bounded_to_exchange_close(self):
-        self.assertIn("收盘结算复核（每日一次", self.reconcile)
-        self.assertIn("trading_window.py --closing-only", self.reconcile)
-        self.assertIn('CLOSE_AS_OF', self.reconcile)
+        self.assertIn("收盘结算复核（结果持续落后时按节奏重采收盘快照）", self.reconcile)
+        self.assertIn("steps.derived.outputs.recollect != ''", self.reconcile)
+        self.assertIn('AS_OF: ${{ steps.derived.outputs.recollect }}', self.reconcile)
         self.assertIn("-f critical=true", self.reconcile)
+        # 已派发收盘重采的这一拍不再直接重算：采集成功会接力重算，避免两条链同时写。
+        self.assertIn("steps.derived.outputs.recollect == ''", self.reconcile)
 
 
 if __name__ == "__main__":

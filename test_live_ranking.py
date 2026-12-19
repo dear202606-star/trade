@@ -58,6 +58,21 @@ class IndependentRankingTests(unittest.TestCase):
         q['quotes']['D']['p']=21
         with self.assertRaises(ValueError):calculate('A',q,pool,sectors,[],{},bodies,bodies,{},'ref')
 
+    def test_closing_candidate_missing_from_the_snapshot_is_valued_by_its_daily_close(self):
+        q,pool,sectors,bodies=self.fixture()
+        complete,_=calculate('A',q,pool,sectors,[],{},bodies,bodies,{},'ref')
+        q['quotes'].pop('D')
+        payload,_=calculate('A',q,pool,sectors,[],{},bodies,bodies,{},'ref')
+        self.assertEqual(payload['valued_by_daily_close'],['D'])
+        self.assertEqual(payload['ranked'],complete['ranked'])
+        self.assertEqual(payload['top'],complete['top'])
+        self.assertEqual([r['ticker'] for r in payload['near']],['D'])
+        with self.assertRaisesRegex(ValueError,'Missing candidate quote: D'):
+            calculate('A',dict(q,intraday=True),pool,sectors,[],{},bodies,bodies,{},'ref')
+        thin=copy.deepcopy(bodies);del thin['D']['raw']['2026-11-04']
+        with self.assertRaisesRegex(ValueError,'Missing candidate quote: D'):
+            calculate('A',q,pool,sectors,[],{},thin,thin,{},'ref')
+
     def test_new_close_updates_ytd_even_when_rank_order_is_unchanged(self):
         q, pool, sectors, bodies = self.fixture()
         earlier, _ = calculate('A', q, pool, sectors, [], {}, bodies, bodies, {}, 'ref')
