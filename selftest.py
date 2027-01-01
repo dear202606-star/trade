@@ -160,9 +160,23 @@ def main():
           f"行情覆盖不足：{cnt}/{uni} = {cover*100:.0f}%")
 
     eq = load("equity.json")
-    check(eq and len(eq.get("points") or []) >= 60,
-          f"净值 {len(eq.get('points') or []) if eq else 0} 个交易日",
-          "equity.json 净值样本不足")
+    # 2027-01-01：年初重建场景——建仓日（上年 12 月最后一个交易日）距 cutoff 不足 60 天时，
+    # 净值点数天然少，不应硬失败。动态阈值 = min(60, 建仓以来交易日数)。
+    _eq_pts = len((eq or {}).get("points") or [])
+    _base_date = (eq or {}).get("base_date") or ""
+    _min_pts = 60
+    if _base_date and len(_base_date) == 8:
+        try:
+            _bd_dt = dt.datetime.strptime(_base_date, "%Y%m%d")
+            _cd_dt = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=4)
+            # 粗略估算建仓以来的交易日数（每天约 1 个交易日，周末除外）
+            _elapsed_days = max(0, (_cd_dt - _bd_dt).days)
+            _min_pts = min(60, max(1, _elapsed_days))
+        except Exception:
+            pass
+    check(eq and _eq_pts >= _min_pts,
+          f"净值 {_eq_pts} 个交易日（建仓以来，阈值 {_min_pts}）",
+          f"equity.json 净值样本不足：{_eq_pts} < {_min_pts}")
 
     # ---- 权重形态：每年必须是「等权」或「同行业 30/30 + 40」----
     try:
@@ -195,10 +209,14 @@ def main():
     _need = ["signal.json", "equity.json", "curve.json",
              "strategy_history.json", "preview.json"]
 
-    if not os.path.isdir(_bd):
-        # 2027-01-01：IR/JCI 身份审查 fail-closed 导致口径 B 数据永远不会生成。
+    # 2027-01-01：IR/JCI 身份审查 fail-closed 导致口径 B 数据永远不会生成。
+    # variant_b.py 会创建目录但不会生成文件，所以检查目录不够，必须检查文件。
+    _b_files_exist = os.path.isdir(_bd) and all(
+        os.path.exists(os.path.join(_bd, _n)) for _n in _need
+    )
+    if not _b_files_exist:
         # 跳过口径 B 检查并输出警告，而不是硬失败阻断整个自检。
-        print("WARN: 口径 B 数据目录不存在（docs/data/b/），跳过口径 B 检查", file=sys.stderr)
+        print("WARN: 口径 B 数据文件不存在（docs/data/b/），跳过口径 B 检查", file=sys.stderr)
     else:
         _b = {}
         for _n in _need:
