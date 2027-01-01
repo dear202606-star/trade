@@ -80,6 +80,26 @@ gh run view <run_id> -R dear202606-star/trade
 安装 / 检查 / 摘除统一用 `gh workflow run heartbeat-setup.yml -f action=...`，
 详见 `docs/EXTERNAL_CRON.md`。
 
+### 7.1 年度结转触发（2027-01-01 修复）
+
+> **断点回顾**：`monthly-pick.yml` 此前只有 `workflow_dispatch`，没有任何
+> `schedule`；而原本每 2 小时派发它的 pg_cron 作业 `trade-dispatch` 已于
+> 11-06 停掉。于是 2026-12 最后一个交易日没有任何东西触发「选股 → 年度锁定
+> → 净值 → 历史归档」链路，`official_locks.json` 停在 2025-12、
+> `strategy_history` 停在 2025，2027 年策略无法自动切换。
+
+**现状**：年度结转与月度信号的唯一触发入口是 `monthly-pick.yml` 自身的
+`schedule`（工作日美东收盘后两条 cron，覆盖 EDT/EST，由 NYSE 日历门禁精确
+收窄到真实交易日）。`monthly_pick` 对年度锁定是幂等的（已锁定则沿用不重算），
+`strategy_history` 对已归档年份也是幂等的（`missing_new_year` 为 `None` 时直接
+发布），因此每日重复运行不会改写历史。
+
+年度结转（12 月最后交易日锁定次年持仓）依赖本 schedule 在 12 月末至少成功
+运行一次；若当日 GitHub 定时未交付，由 watchdog/reconcile 的 `workflow_dispatch`
+补跑兜底。配套修复：`live_strategy.install_anchors`、`verify_signal`、
+`research/install_live_account_basis` 均已改为从数据本身（`equity.base_date` /
+`signal.official_month`）推导持有年度，不再写死 2026，跨年自动切换。
+
 ## 8. 失效自愈
 
 - 数据超过 26 小时未更新 → 页面顶部红条「行情已 N 小时未更新」。

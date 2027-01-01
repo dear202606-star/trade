@@ -4,6 +4,7 @@
 不复用 monthly_pick 的选股结果，只用「时点成分表 + 原始月线 + 行业表」重算，
 用来证明线上展示的 3 只真的是按规则选出来的。
 """
+import datetime as dt
 import json
 import os
 import sys
@@ -12,9 +13,19 @@ import pandas as pd
 
 import datafeed
 
-BASE_YEAR = 2026          # 当期持仓所属年度
-RANK_AT = "2025-12"       # 排名所用月份
-PREV = "2024-12"          # 12 个月前的月份
+# 2027-01-01 修复：此前 BASE_YEAR/RANK_AT/PREV/成分日全部写死 2026/2025-12，
+# 跨年后续航复核失效。改为从线上 signal.json 的 official_month 动态推导：
+# 排名基准月 = official_month（上一年 12 月），12 个月前 = 基准年 -1 的 12 月。
+# 允许环境变量 VERIFY_RANK_AT 覆盖（人工指定复核某一期时用）。
+_sig = json.load(open(os.path.join("docs", "data", "signal.json"), encoding="utf-8"))
+_official_month = os.environ.get("VERIFY_RANK_AT") or _sig.get("official_month")
+if not _official_month or not _official_month.endswith("-12"):
+    raise SystemExit("无法从 signal.json 推导排名基准月（official_month=%r）" % _official_month)
+_rank_year = int(_official_month[:4])
+BASE_YEAR = _rank_year + 1        # 当期持仓所属年度 = 排名基准年 + 1
+RANK_AT = _official_month         # 排名所用月份（上一年 12 月）
+PREV = "%d-12" % (_rank_year - 1) # 12 个月前的月份
+MEMBER_DAY = "%s-31" % _official_month  # 成分股时点（12 月最后一天）
 MIN_PRICE = 5.0
 MIN_DV = 20e6
 TOPN = 3
@@ -28,9 +39,9 @@ def main():
         return 2
     m["start_date"] = m["start_date"].astype(str)
     m["end_date"] = m["end_date"].fillna("2099-12-31").astype(str)
-    day = "2025-12-31"
+    day = MEMBER_DAY
     members = sorted(m[(m.start_date <= day) & (m.end_date >= day)]["ticker"].unique().tolist())
-    print("2025-12-31 成分股：%d 只" % len(members))
+    print("%s 成分股：%d 只" % (day, len(members)))
 
     sector, name_map = datafeed.load_sector()
     datafeed.prefetch(members, workers=8)

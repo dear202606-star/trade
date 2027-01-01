@@ -499,21 +499,36 @@ def calculate_equity(anchor,quotes,prices,calendar,cash_proofs=None):
     return equity
 
 
+def _anchor_hold_year(equity):
+    """从站点 equity.json 的建仓日推导持有年度。
+
+    建仓日是上一年 12 月最后一个交易日（如 base_date=20251231 → 持有 2026）。
+    2027-01-01 修复：此前 install_anchors 写死 hold_year=2026，跨年后续航
+    锚点缺失，run_equity 按当前年份查不到锚点即抛 Missing online annual
+    account anchors。改为从数据本身推导，站点换到哪个年度就装哪个年度。
+    """
+    base = str(equity.get('base_date') or '')
+    if len(base) >= 4 and base[:4].isdigit():
+        return int(base[:4]) + 1
+    raise ValueError('Anchor equity.json missing valid base_date: ' + base)
+
+
 def install_anchors():
     """One-time migration of the published account, not historical acceptance."""
     connection=db_sources.db()
     try:
         with connection.cursor() as cursor:
             for variant,prefix in (('A',''),('B','b/')):
-                cursor.execute('select payload from live_strategy_anchor where variant=%s and hold_year=2026',(variant,))
-                if cursor.fetchone():continue
                 body={}
                 for name in ('equity','signal'):
                     r=requests.get(SITE+prefix+name+'.json',timeout=25);r.raise_for_status();body[name]=r.json()
+                hold_year=_anchor_hold_year(body['equity'])
+                cursor.execute('select payload from live_strategy_anchor where variant=%s and hold_year=%s',(variant,hold_year))
+                if cursor.fetchone():continue
                 validate_anchor(body)
                 body['migration']={'source':SITE+prefix,'historical_strategy_acceptance':False}
                 cursor.execute('insert into live_strategy_anchor(variant,hold_year,payload,evidence_sha256) values(%s,%s,%s,%s)',
-                    (variant,2026,Json(body),sha(body)))
+                    (variant,hold_year,Json(body),sha(body)))
         connection.commit()
     finally:connection.close()
 

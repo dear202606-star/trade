@@ -4,8 +4,28 @@ concurrency:
   group: trade-pipeline
   cancel-in-progress: false
 
-# 历史研究与回放按需运行，正式站引用已封存的历史数据集。
+# 年度结转 + 月度信号的唯一触发入口。
+#
+# 2027-01-01 修复：此前本工作流只有 workflow_dispatch，没有任何 schedule；
+# 而原本每 2 小时派发它的 pg_cron 作业 trade-dispatch 已被 sql/124 停掉。
+# 于是 2026-12 最后一个交易日没有任何东西触发「选股 → 年度锁定 → 净值 →
+# 历史归档」链路，official_locks.json 停在 2025-12、strategy_history 停在
+# 2025，2027 年策略无法自动切换。
+#
+# 调度设计（与 docs/GITHUB.md「每日全量更新」一致）：
+#   · 工作日美东收盘后跑一次全量：月度信号、趋势开关、净值、逐年归档、
+#     站点构建、自检。monthly_pick 对年度锁定是幂等的（已锁定则沿用不重算），
+#     strategy_history 对已归档年份也是幂等的（missing_new_year 为 None 时
+#     直接发布），因此每日重复运行不会改写历史。
+#   · 年度结转（12 月最后交易日锁定次年持仓）依赖本 schedule 在 12 月末
+#     至少成功运行一次；若当日 GitHub 定时未交付，由 watchdog/reconcile
+#     的 workflow_dispatch 补跑兜底。
 on:
+  schedule:
+    # 美东收盘（16:00 ET ≈ 21:00/22:00 UTC，随 DST 切换）后运行。
+    # 两条 cron 覆盖 EDT/EST，由 NYSE 日历门禁精确收窄到真实交易日。
+    - cron: "30 22 * * 1-5"   # EDT 收盘后（北京 06:30）
+    - cron: "30 21 * * 1-5"   # EST 收盘后（北京 05:30）
   workflow_dispatch:
 
 permissions:

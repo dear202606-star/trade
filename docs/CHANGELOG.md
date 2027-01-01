@@ -1,5 +1,51 @@
 # 变更日志
 
+## v6.21 ｜ 2027-01-01 ｜ 跨年切换根治：补回年度结转触发器，锚点/复核动态年份
+
+### 断点（2027 年策略无法自动切换）
+
+端到端梳理跨年链路后发现：2026-12 最后一个交易日没有任何东西触发
+「选股 → 年度锁定 → 净值 → 历史归档」链路。根因有三处：
+
+1. `monthly-pick.yml` 此前只有 `workflow_dispatch`，没有任何 `schedule`；
+   而原本每 2 小时派发它的 pg_cron 作业 `trade-dispatch` 已于 11-06 停掉
+   （见 `sql/124`）。于是 `official_locks.json` 停在 2025-12、
+   `strategy_history` 停在 2025，2027 年策略无法自动切换。
+2. `live_strategy.install_anchors` 写死 `hold_year=2026`，跨年后续航锚点
+   缺失，`run_equity` 按当前年份查不到锚点即抛 Missing online annual
+   account anchors。
+3. `verify_signal.py`（`BASE_YEAR=2026`/`RANK_AT=2025-12`）与
+   `research/install_live_account_basis.py`（`hold_year=2026`/`base_year=2026`）
+   全部写死年份，跨年后续航复核与基准安装失效。
+
+### 改动
+
+- `.github/workflows/monthly-pick.yml`：补回 `schedule`，工作日美东收盘后
+  两条 cron（`30 22 * * 1-5` EDT / `30 21 * * 1-5` EST），与 GITHUB.md
+  「每日全量更新」一致。`monthly_pick` 对年度锁定幂等、`strategy_history`
+  对已归档年份幂等，每日重复运行不改写历史；12 月末未交付由
+  watchdog/reconcile 的 `workflow_dispatch` 补跑兜底。
+- `live_strategy.py`：新增 `_anchor_hold_year(equity)`，从站点 `equity.json`
+  的 `base_date`（如 `20251231` → 持有 2026）推导持有年度；`install_anchors`
+  不再写死 2026，站点换到哪个年度就装哪个年度。
+- `verify_signal.py`：`BASE_YEAR`/`RANK_AT`/`PREV`/成分日改为从线上
+  `signal.json` 的 `official_month` 动态推导，允许 `VERIFY_RANK_AT` 环境变量
+  覆盖（人工复核某一期时用）。
+- `research/install_live_account_basis.py`：新增 `_hold_year_from_anchor`，
+  从锚点 `equity.base_date` 推导持有年度，`live_ranking_context` 的 `base_year`
+  同步用该年度。
+- `docs/GITHUB.md`：新增 §7.1「年度结转触发」，记录断点回顾与现状。
+
+### 验证
+
+- 跨年推导断言：`2027-01-02` 官方基准=2026-12 → 持有 2027、归档到 2026；
+  `2027-12-31` → 持有 2028；`2028-01-02` → 归档到 2027。逻辑自洽。
+- `test_live_strategy.py`：25 passed（含 6 子测试），覆盖 `install_anchors`/
+  `calculate_equity`，修改未破坏任何断言。
+- `test_verify_locks.py` + `test_e2e_checks.py` + `test_missing_holding_months.py`：
+  24 passed（含 6 子测试），年度锁定与端到端校验全绿。
+- 全部改动文件 `py_compile` 通过。
+
 ## v6.20 ｜ 2026-11-17 ｜ 备库同步放行盘中报价，端到端闭环实证
 
 v6.19 恢复采集后实证：盘中补采 `44110485865` 成功抓到 11-17 实时报价
