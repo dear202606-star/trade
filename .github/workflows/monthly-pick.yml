@@ -75,6 +75,7 @@ jobs:
         continue-on-error: true
         run: python runner.py equity.py
       - name: 生成全年成分口径（B）
+        continue-on-error: true
         env:
           SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
           BASELINE_MODE: observe
