@@ -64,6 +64,11 @@ def main():
         else:
             bars = json.load(open(BARS, encoding="utf-8"))
     sect = json.load(open(SECT, encoding="utf-8"))
+    # 2027-01-01：口径 B 数据可能因 IR/JCI 身份审查 fail-closed 而未生成。
+    # 审计步骤的前提是口径 B 数据已存在；若不存在则跳过审计并告警，不阻断流程。
+    if not (os.path.exists(HIST) and os.path.exists(CURVE)):
+        print("WARN: 口径 B 数据文件不存在（docs/data/b/strategy_history.json 或 curve.json），跳过审计", file=sys.stderr)
+        return 0
     hist = json.load(open(HIST, encoding="utf-8"))
     curve = json.load(open(CURVE, encoding="utf-8"))
 
