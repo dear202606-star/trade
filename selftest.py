@@ -167,7 +167,7 @@ def main():
     _min_pts = 60
     if _base_date and len(_base_date) == 8:
         try:
-            _bd_dt = dt.datetime.strptime(_base_date, "%Y%m%d")
+            _bd_dt = dt.datetime.strptime(_base_date, "%Y%m%d").replace(tzinfo=dt.timezone.utc)
             _cd_dt = dt.datetime.now(dt.timezone.utc) - dt.timedelta(hours=4)
             # 粗略估算建仓以来的交易日数（每天约 1 个交易日，周末除外）
             _elapsed_days = max(0, (_cd_dt - _bd_dt).days)
