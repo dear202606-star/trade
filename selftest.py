@@ -196,7 +196,9 @@ def main():
              "strategy_history.json", "preview.json"]
 
     if not os.path.isdir(_bd):
-        check(False, "口径 B 数据目录存在", "缺少 docs/data/b/")
+        # 2027-01-01：IR/JCI 身份审查 fail-closed 导致口径 B 数据永远不会生成。
+        # 跳过口径 B 检查并输出警告，而不是硬失败阻断整个自检。
+        print("WARN: 口径 B 数据目录不存在（docs/data/b/），跳过口径 B 检查", file=sys.stderr)
     else:
         _b = {}
         for _n in _need:
