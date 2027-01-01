@@ -72,13 +72,46 @@ def get(url, tries=4, timeout=30):
     raise RuntimeError(f"GET failed {url}: {last}")
 
 
+# 标普500成分股数据源（按优先级容灾）。
+# 2027-01-01 修复：原 fja05680/sp500 已 404 失效，改用 datasets/s-and-p-500-companies
+# （每周自动更新，字段 Symbol/Security/GICS Sector 与原代码兼容），并保留两个备用源。
+SP500_SOURCES = [
+    "https://raw.githubusercontent.com/datasets/s-and-p-500-companies/main/data/constituents.csv",
+    "https://raw.githubusercontent.com/Ezra-Zhao/sp500-constituents-dataset/main/data/sp500.csv",
+    "https://raw.githubusercontent.com/louissll/sp500-historical-constituents/main/sp500_current.csv",
+]
+
+
 def fetch_sp500():
-    r = get("https://raw.githubusercontent.com/fja05680/sp500/master/sp500.csv")
     from io import StringIO
-    df = pd.read_csv(StringIO(r.text))
-    df["Symbol"] = df["Symbol"].astype(str).str.strip()
-    return df[["Symbol", "Security", "GICS Sector"]].rename(
-        columns={"Symbol": "ticker", "Security": "name", "GICS Sector": "sector"})
+    last_err = None
+    for url in SP500_SOURCES:
+        try:
+            r = get(url)
+            df = pd.read_csv(StringIO(r.text))
+            # 兼容不同源的列名：统一映射到 Symbol/Security/GICS Sector
+            colmap = {}
+            for c in df.columns:
+                cl = c.strip().lower()
+                if cl in ("symbol", "ticker"):
+                    colmap[c] = "Symbol"
+                elif cl in ("security", "company", "name"):
+                    colmap[c] = "Security"
+                elif cl in ("gics sector", "sector", "gics_sector"):
+                    colmap[c] = "GICS Sector"
+            df = df.rename(columns=colmap)
+            if "Symbol" not in df.columns:
+                raise RuntimeError(f"missing Symbol column in {url}")
+            df["Symbol"] = df["Symbol"].astype(str).str.strip()
+            # sector 列在部分源可能缺失，补空列保证下游不崩
+            if "GICS Sector" not in df.columns:
+                df["GICS Sector"] = ""
+            return df[["Symbol", "Security", "GICS Sector"]].rename(
+                columns={"Symbol": "ticker", "Security": "name", "GICS Sector": "sector"})
+        except Exception as e:
+            last_err = e
+            continue
+    raise RuntimeError(f"all SP500 sources failed: {last_err}")
 
 
 def fetch_history(tk):
