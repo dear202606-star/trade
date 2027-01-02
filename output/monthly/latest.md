@@ -1,39 +1,39 @@
-# 月度信号 · 2026-10
+# 月度信号 · 2026-12
 
-> 生成时间 2026-10-29 ｜ 数据截至 2026-10 ｜ 排名池 495 只
-> 运行环境 本地 ｜ 代码版本 local
+> 生成时间 2027-01-02 ｜ 数据截至 2026-12 ｜ 排名池 497 只
+> 运行环境 GitHub Actions ｜ 代码版本 967ead5
 
 ## 本月动作
 
-**本月不换仓：持有 2026 年度组合（基准 2025-12）；大盘在 10 月均线上方（772 ≥ 730），维持满仓**
+**⚠️ 本月末为年度换仓日：按当月前 3 名换仓（MRNA, DD, DELL）；大盘跌破 10 月均线（723 < 736），整体仓位降至 50%**
 
 ## 大盘开关
 
-- SPY 最新收盘：**772.31** ｜ 10 月均线：**729.92**
-- 状态：**满仓** → 目标仓位 100%
+- SPY 最新收盘：**723.41** ｜ 10 月均线：**736.10**
+- 状态：**半仓** → 目标仓位 50%
 
-## 正式持仓（2025-12 锁定，本年度有效）
+## 正式持仓（2026-12 锁定，本年度有效）
 
 | # | 代码 | 公司 | 行业 | 基准涨幅 | 策略内权重 | 占总资产 |
 |---|---|---|---|---|---|---|
-| 1 | **WDC** | Western Digital | Information Technology | +285% | 30% | 9.0% |
-| 2 | **MU** | Micron Technology | Information Technology | +239% | 30% | 9.0% |
-| 3 | **HOOD** | Robinhood Markets | Financials | +204% | 40% | 12.0% |
+| 1 | **MRNA** | Moderna | Health Care | +765% | 33% | 5.0% |
+| 2 | **DD** | DuPont | Industrials | +274% | 33% | 5.0% |
+| 3 | **DELL** | Dell Technologies | Information Technology | +184% | 33% | 5.0% |
 
 ## 若现在重排（参考，不据此换仓）
 
 | # | 代码 | 行业 | 12月涨幅 |
 |---|---|---|---|
-| 1 | MRNA | Health Care | +689% |
-| 2 | SNDK | Information Technology | +605% |
-| 3 | LITE | Information Technology | +353% |
-| 4 | MU | Information Technology | +339% |
-| 5 | DELL | Information Technology | +205% |
-| 6 | STX | Information Technology | +173% |
-| 7 | MRVL | Information Technology | +168% |
-| 8 | WDC | Information Technology | +164% |
-| 9 | HPE | Information Technology | +147% |
-| 10 | INTC | Information Technology | +139% |
+| 1 | MRNA | Health Care | +765% |
+| 2 | DD | Industrials | +274% |
+| 3 | DELL | Information Technology | +184% |
+| 4 | SNDK | Information Technology | +182% |
+| 5 | PANW | Information Technology | +179% |
+| 6 | FTNT | Information Technology | +169% |
+| 7 | MU | Information Technology | +138% |
+| 8 | MPC | Energy | +133% |
+| 9 | VLO | Energy | +133% |
+| 10 | CRWD | Information Technology | +130% |
 
 ## 纪律
 

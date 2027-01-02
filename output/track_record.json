@@ -1,6 +1,6 @@
 {
   "start": "2026-10",
-  "equity": 0.954693,
+  "equity": 0.845022,
   "records": [
     {
       "date": "2026-11-02",
@@ -49,19 +49,44 @@
       ],
       "exposure": 1.0,
       "spy_px": 752.1,
+      "ret": -0.114876,
+      "spy_ret": -0.038147
+    },
+    {
+      "date": "2027-01-02",
+      "month": "2026-12",
+      "picks": [
+        {
+          "ticker": "MRNA",
+          "weight": 0.3333,
+          "px": 255.01
+        },
+        {
+          "ticker": "DD",
+          "weight": 0.3333,
+          "px": 150.28
+        },
+        {
+          "ticker": "DELL",
+          "weight": 0.3333,
+          "px": 357.6
+        }
+      ],
+      "exposure": 1.0,
+      "spy_px": 723.41,
       "ret": null,
       "spy_ret": null
     }
   ],
-  "spy_equity": 0.989644,
-  "months": 1,
+  "spy_equity": 0.951892,
+  "months": 2,
   "summary": {
     "start": "2026-10",
-    "months": 1,
-    "strategy": -0.045307,
-    "spy": -0.010356,
-    "expected": 0.02171,
-    "excess_vs_spy": -0.034951,
-    "gap_vs_backtest": -0.067017
+    "months": 2,
+    "strategy": -0.154978,
+    "spy": -0.048108,
+    "expected": 0.043892,
+    "excess_vs_spy": -0.10687,
+    "gap_vs_backtest": -0.198871
   }
 }
