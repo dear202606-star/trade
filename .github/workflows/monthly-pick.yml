@@ -29,7 +29,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
   issues: write
 
 
@@ -96,6 +96,19 @@ jobs:
       - name: 生成站点
         id: site
         run: python runner.py site_build.py
+
+      - name: 推送更新到仓库
+        if: success()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add docs/ output/
+          if git diff --cached --quiet; then
+            echo "无变更需要推送"
+          else
+            git commit -m "chore: 每日全量更新数据 $(date -u +%Y-%m-%d)"
+            git push origin HEAD:main
+          fi
 
       - name: 研究结果自检
         run: python runner.py selftest.py
